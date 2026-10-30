@@ -1,5 +1,8 @@
 # Private JSON backups and recovery
 
+Current operating guide, reviewed 29 October 2026. See [storage lifecycle](storage-lifecycle.md)
+and [verification status](verification-status.md) for behaviour and measured limits.
+
 Stop the app before export, restore, audit or retention preview. Run these commands
 from the project using its Python environment. Replace the example paths with your
 actual data folder (shown by `python -m app doctor`) and **new** destination folders.

@@ -1,6 +1,6 @@
 # Pi-hole setup — deferred future work
 
-30 September 2026: deployment and live testing are deferred at the project owner's
+Reviewed 29 October 2026; the 30 September decision remains: deployment and live testing are deferred at the project owner's
 request. Use this proposal in the documentation's improvements section. The material
 below is retained for possible future work, not an outstanding task for the current scan.
 
@@ -89,12 +89,8 @@ application-password permissions just for name imports. Pi-hole documents this
 ## 2. Connect NetGuard later
 
 Stop the existing backend task first; only one instance may use the saved-data folder.
-In VS Code, choose **Terminal > Run Task > NetGuard: Start backend with Pi-hole**.
-Enter the origin (`http://127.0.0.1:8081` for the local container) and the **absolute file
-path** to the application password. Do not paste the password into the task prompt.
-The task does not launch Pi-hole or start a scan and does not run automatically.
-
-Alternatively, from the project root in PowerShell:
+There is no separate Pi-hole VS Code task. For this deferred integration, configure
+the origin and private password-file path manually from the project root in PowerShell:
 
 ```powershell
 $env:APP_PIHOLE_URL = 'http://127.0.0.1:8081'
@@ -105,13 +101,16 @@ $env:APP_PIHOLE_PASSWORD_FILE = Read-Host 'Absolute path to the private applicat
 
 Set only one password source. Files are limited to 4 KiB; a UTF-8 BOM and trailing
 newlines are accepted. Empty files, invalid encoding and embedded newlines are rejected.
-Credentials are read on startup; restart the backend after rotation. The normal backend
-task does not remember settings entered into the Pi-hole-specific task, and the app
-still does not automatically read `.env` files.
+Credentials are read on startup; restart the backend after rotation. These variables
+apply to the current PowerShell session and are not saved by the normal backend task.
+The app does not automatically read `.env` files.
 
-At home, enable **Use names from my Pi-hole** in NetGuard Settings. "Configured" means
-the details were accepted locally, not that login or name extraction succeeded. Requests
-occur only during an explicitly started, authorised scan with the option enabled. The
+The current Settings page has no Pi-hole control, and there is no Pi-hole task.
+These manual environment settings alone do not make this an enabled/evaluated feature.
+A future resumption must restore an approved configuration flow and verify the saved
+enable flag before testing imports. "Configured" would mean details were accepted
+locally, not that authentication or extraction succeeded. Requests belong only to an
+explicitly authorised scan with the future option enabled. The
 connector authenticates, reads `/api/network/devices` and `/api/dhcp/leases`, then logs
 out. It does not change filtering, DNS or DHCP settings.
 
@@ -155,8 +154,9 @@ NetGuard JSON. Pi-hole has its own internal databases; NetGuard has **not** migr
 SQLite. Pi-hole may retain DNS activity and device identifiers: keep its backups private.
 
 Before leaving home or shutting down the DNS host, restore any test device's previous
-DNS configuration so it does not lose name resolution. Turn off Pi-hole names in NetGuard
-and stop the container:
+DNS configuration so it does not lose name resolution. If a future resumed integration
+was enabled, disable it through its approved configuration flow before stopping the
+container. The current Settings page provides no Pi-hole switch.
 
 ```powershell
 docker compose -f deployment/pihole/compose.yaml stop

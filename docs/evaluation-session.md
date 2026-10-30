@@ -4,21 +4,51 @@ Status: prepared protocol, not a completed study. Follow the university's ethics
 consent requirements before recruitment. Use anonymous IDs and synthetic reports only;
 do not collect participants' home addresses, device identifiers or passwords.
 
+## Additional CVE comprehension tasks (29 October 2026)
+
+These are prepared UI tasks, not completed participant research or additional
+conditions in the generated five-case AI reading kit. Use synthetic screenshots
+or privately prepared synthetic views with the same layout and facts. Do not ask
+participants to follow fictional public CVE links. Do not scan during a session.
+
+| Case | Ask without coaching | Expected understanding |
+| --- | --- | --- |
+| Empty saved lookup | Does this prove the device is safe? What can you do next? | No; identify the device/model and check its normal update instructions. No missing link must be followed. |
+| Same product, different versions | Do these reference numbers mean this device has these problems? | No; the recorded version is outside those published ranges, and the installed build was not verified. |
+| Possible range match | Has the scanner proved the device is vulnerable? | No; the recorded version is a lead, with settings and device fixes still unverified. |
+| Unfinished/unknown lookup | Were no problems found, or could the check not establish an answer? | The answer remains unknown; missing coverage is not a safety result. |
+
+Ask readers to locate the saved research date, describe the first action in their
+own words, and find a way to request help without changing settings. Record task
+success, requested help, time and mistaken conclusions anonymously. Keep these UX
+outcomes separate from any claim that AI improves comprehension over fixed wording.
+
 ## Facilitator preparation
 
-Use the same saved synthetic facts for both conditions: original rule-based wording
-and validated Ollama-selected wording. Record model, prompt version and report version.
+Use identical synthetic facts and layout for the conditions selected in the protocol.
+For added AI value, compare reviewed-fixed wording with actual Ollama-selected wording;
+original rule wording is an optional third baseline. Record model, prompt and report version.
+The [controlled-evaluation kit](controlled-evaluation.md) generates blinded pages and
+a private facilitator manifest. Generated materials are not participant results.
 Keep layout and questions identical. If AI falls back to original text, record that
 condition rather than claiming an AI rewrite. Do not run scans during the session.
 
 Important control: the normal report interface now prefers accepted AI-selected
 fields, but uses reviewed editorial alternatives for other fields. It is therefore
-not an original-versus-AI experiment by itself. Prepare and independently check fixed
-synthetic views of (A) stored original guidance and (B) actual validated model output.
+not a fixed-versus-model experiment by itself. Prepare and independently check
+synthetic views of reviewed-fixed wording and actual validated model output, with
+stored original guidance as an optional additional baseline.
 Record unchanged/model-fallback fields separately rather than attributing them to AI. If
 evaluating the ordinary interface instead, label it a combined-interface evaluation,
-not evidence that Ollama alone improved comprehension. These controlled views still
-need to be prepared before recruitment; this document does not implement them.
+not evidence that Ollama alone improved comprehension. The 29 October generator now
+prepares these separate views; actual-model views require validated provider output.
+Inspect the manifest and independently review the generated pages before recruitment.
+Record unchanged and fallback fields. Do not use the normal mixed interface as a pure
+AI condition or claim study completion from generated files.
+
+The five core reading scenarios can now be generated. Supplemental interface and
+assistive-technology tasks below remain a protocol: prepare their additional
+materials and use real participants before claiming outcomes.
 
 Use the project targets and limitations in [the quality plan](quality-plan.md).
 
@@ -119,7 +149,7 @@ separate authorisation of the connected network. No Ubuntu execution is claimed 
 
 ## Revised interface tasks — 9 October 2026
 
-These evaluate the combined interface from the [UI/UX implementation](ui-ux-implementation-20261009.md),
+These evaluate the combined interface from the [UI/UX implementation](archive/records/ui-ux-implementation-20261009.md),
 not Ollama in isolation. Use synthetic saved facts with rich/sparse device cards,
 an unfinished target, an uncertain name and more than five answering features.
 Do not coach the participant before their first answer or perform a live lookup.

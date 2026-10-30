@@ -454,6 +454,12 @@ class ScanSupervisor:
                     read_async=lambda: self._network_reads.read(
                         config, document.policy["allowed_network"], interface
                     ),
+                    read_monitor_async=lambda: self._network_reads.read_monitor(
+                        config,
+                        document.policy["allowed_network"],
+                        interface,
+                        document.policy["network_context"],
+                    ),
                 )
                 await guard.check()
 
@@ -461,7 +467,7 @@ class ScanSupervisor:
                     while not cancel_event.is_set():
                         await asyncio.sleep(2)
                         try:
-                            await guard.check()
+                            await guard.monitor()
                         except NetworkInterrupted:
                             cancel_event.set()
                             return
@@ -612,7 +618,6 @@ class ScanSupervisor:
 
                 def mark_running(current, ip=ip):
                     coverage = current.coverage.model_copy(deep=True)
-                    coverage.service_attempted_count += 1
                     for target in coverage.targets:
                         if target.ip == ip:
                             target.service_status = "running"
@@ -664,6 +669,8 @@ class ScanSupervisor:
                         coverage = current.coverage.model_copy(deep=True)
                         for target in coverage.targets:
                             if target.ip == ip:
+                                if target.attempts == 0:
+                                    coverage.service_attempted_count += 1
                                 target.attempts = attempt
                                 target.reason_code = "retrying" if attempt > 1 else None
                         return current.model_copy(update={"coverage": coverage})

@@ -1,10 +1,13 @@
 # Small UI/state contract
 
+Reviewed 29 October 2026. These are interface contracts, not participant/assistive-
+technology certification. Current acceptance is recorded in [verification status](verification-status.md).
+
 Keep native HTML and the existing CSS tokens; no additional UI framework is needed.
 
 | Component | Contract |
 | --- | --- |
-| Shared navigation | Same Home, Saved reports and Settings links; display choices remain in Settings, not a duplicate global shortcut. Current page, visible keyboard focus and skip link reaching main content. |
+| Shared navigation | Same Scan, My devices, Saved reports and Settings links; display choices remain in Settings. Current page, visible keyboard focus and skip link reaching main content. |
 | Primary/secondary/danger actions | One clear main task per group; wrap with spacing on phones; product target 44 CSS pixels high. Danger does not rely on red alone. |
 | Feedback | Loading, empty, unavailable, success and unsaved states have plain text. Routine changes use status regions, actionable failures link to inputs. Do not move focus on every poll. |
 | Dialog | Native modal, named heading, safe default focus, Escape/cancel return focus; pending operations cannot submit twice. Deletion identifies the exact saved records. |

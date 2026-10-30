@@ -15,7 +15,9 @@ def source_build_id(root=None):
         if path.is_file() and path.suffix in {".py", ".js", ".mjs", ".html", ".css"}:
             digest.update(path.relative_to(root).as_posix().encode())
             digest.update(b"\0")
-            digest.update(path.read_bytes())
+            # These are textual inputs; editor/Git newline conversion alone does
+            # not require a backend restart. All other bytes remain significant.
+            digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()[:20]
 
 

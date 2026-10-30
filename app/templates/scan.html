@@ -47,14 +47,14 @@
             <p id="report-meta" class="report-summary-meta"></p>
             <p class="hero-lead" id="result-lead">Reading the results saved on this computer.</p>
             <p id="result-status" class="status-message"></p>
-            <div id="scan-problems" class="status-message" hidden></div>
-            <p id="self-check-notice" class="self-check-notice" hidden></p>
-            <p id="annotation-notice" class="status-message" hidden></p>
-            <p id="report-user-title"></p>
             <div class="report-recovery-actions" role="group" aria-label="Recover the report or unfinished checks">
               <button class="secondary-button" id="retryReportLoad" type="button" hidden>Reload saved report</button>
               <button class="secondary-button" id="retryHostsButton" type="button" hidden>Retry unfinished device checks</button>
             </div>
+            <div id="scan-problems" class="status-message" hidden></div>
+            <p id="self-check-notice" class="self-check-notice" hidden></p>
+            <p id="annotation-notice" class="status-message" hidden></p>
+            <p id="report-user-title"></p>
             <div class="hero-actions report-tools" role="group" aria-label="Report tools">
               <button class="secondary-button" id="runAgainButton" type="button" disabled>Run again</button>
               <button id="editReportTitle" class="text-button" type="button" disabled>Name this report</button>
@@ -71,7 +71,7 @@
                 <div><dt>Items to review</dt><dd id="result-count">—</dd></div>
               </dl>
               <p id="priority-breakdown"></p>
-              <small>Review-only items describe features whose safety was not assessed. They are not confirmed security problems. Review priorities are not a security score.</small>
+              <small id="priority-help">Review-only items describe features whose safety was not assessed. They are not confirmed security problems. Review priorities are not a security score.</small>
             </div>
           </div>
         </section>

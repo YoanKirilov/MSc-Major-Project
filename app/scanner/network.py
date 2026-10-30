@@ -7,7 +7,7 @@ import os
 import subprocess
 import threading
 from copy import deepcopy
-from ipaddress import IPv4Address
+from ipaddress import IPv4Address, ip_network
 from time import monotonic
 
 
@@ -168,30 +168,54 @@ def connection_snapshot(config, scope, interface=None, *, strict=False):
         return None
     snapshot = {"address": bound["address"], "interface": bound.get("interface", interface)}
     if os.name == "nt":
-        rows = windows_connections(strict=True) if strict else windows_connections()
-        if rows is None:
-            return None
-        matched = [
-            r
-            for r in rows
-            if any(a.get("IPAddress") == bound["address"] for a in (r.get("Addresses") or []))
-        ]
-        if len(matched) != 1:
-            if strict:
-                raise SnapshotUnavailable("interface_ambiguous")
-            return None
-        snapshot["connection"] = matched[0]
-        snapshot["routed_connections"] = sorted(
+        return _windows_snapshot(snapshot, strict=strict)
+    snapshot["default_network"] = detect_private_network()
+    if not snapshot["default_network"]:
+        if strict:
+            raise SnapshotUnavailable("route_unavailable")
+        return None
+    return snapshot
+
+
+def _windows_snapshot(bound, *, strict):
+    rows = windows_connections(strict=True) if strict else windows_connections()
+    if rows is None:
+        return None
+    matched = [
+        row
+        for row in rows
+        if any(a.get("IPAddress") == bound["address"] for a in (row.get("Addresses") or []))
+    ]
+    if len(matched) != 1:
+        if strict:
+            raise SnapshotUnavailable("interface_ambiguous")
+        return None
+    return {
+        **bound,
+        "connection": matched[0],
+        "routed_connections": sorted(
             [row for row in rows if any(row.get("Gateways") or [])],
             key=lambda row: str(row.get("Index")),
-        )
-    else:
-        snapshot["default_network"] = detect_private_network()
-        if not snapshot["default_network"]:
-            if strict:
-                raise SnapshotUnavailable("route_unavailable")
-            return None
-    return snapshot
+        ),
+    }
+
+
+def connection_observation(config, scope, interface, expected):
+    """Fresh OS facts during a probe; a new probe still needs full Nmap binding.
+
+    No saved connection facts are returned as a successful observation. Only the
+    previously bound address/alias select the OS view to compare with the guard.
+    Older/other-platform contexts retain the original full verification path.
+    """
+    if os.name != "nt" or not isinstance(expected.get("connection"), dict):
+        return connection_snapshot(config, scope, interface, strict=True)
+    try:
+        address = IPv4Address(expected["address"])
+        if address not in ip_network(scope, strict=True) or expected["interface"] != interface:
+            raise ValueError("Invalid bound observation")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise SnapshotUnavailable("interface_unavailable") from exc
+    return _windows_snapshot({"address": str(address), "interface": interface}, strict=True)
 
 
 class NetworkInterrupted(Exception):
@@ -244,13 +268,28 @@ class FreshNetworkReader:
         self._pending = {}
         self.query_count = 0
         self.shared_count = 0
+        self.binding_queries = 0
+        self.connection_queries = 0
         self.last_query = {}
 
     async def read(self, config, scope, interface):
-        key = (config.nmap_path, scope, interface)
+        key = ("binding", config.nmap_path, scope, interface)
+        return await self._shared(
+            key, lambda: connection_snapshot(config, scope, interface, strict=True), "binding"
+        )
+
+    async def read_monitor(self, config, scope, interface, expected):
+        if os.name != "nt" or not isinstance(expected.get("connection"), dict):
+            return await self.read(config, scope, interface)
+        key = ("connection", config.nmap_path, scope, interface, expected.get("address"))
+        return await self._shared(
+            key, lambda: connection_observation(config, scope, interface, expected), "connection"
+        )
+
+    async def _shared(self, key, query, kind):
         task = self._pending.get(key)
         if task is None or task.done():
-            task = asyncio.create_task(self._query(config, scope, interface))
+            task = asyncio.create_task(self._query(query, kind))
             self._pending[key] = task
 
             def finished(done):
@@ -265,16 +304,20 @@ class FreshNetworkReader:
         # Cancelling one scan must not cancel another scan's fresh observation.
         return await asyncio.shield(task)
 
-    async def _query(self, config, scope, interface):
+    async def _query(self, query, kind):
         requested = monotonic()
         self.query_count += 1
-        timing = {"state": "running"}
+        if kind == "binding":
+            self.binding_queries += 1
+        else:
+            self.connection_queries += 1
+        timing = {"state": "running", "query_kind": kind}
 
         def read():
             started = monotonic()
             timing["executor_queue_ms"] = round((started - requested) * 1000)
             try:
-                return connection_snapshot(config, scope, interface, strict=True)
+                return query()
             finally:
                 timing["query_ms"] = round((monotonic() - started) * 1000)
 
@@ -295,22 +338,30 @@ class FreshNetworkReader:
                 logging.getLogger(__name__).warning("Local network observation failed: %s", timing)
 
     def diagnostics(self):
-        return {"queries": self.query_count, "shared_reads": self.shared_count, **self.last_query}
+        return {
+            "queries": self.query_count,
+            "shared_reads": self.shared_count,
+            "binding_queries": self.binding_queries,
+            "connection_queries": self.connection_queries,
+            **self.last_query,
+        }
 
     async def close(self):
         await asyncio.gather(*self._pending.values(), return_exceptions=True)
 
 
 class NetworkGuard:
-    def __init__(self, expected, read_context, *, read_async=None):
+    def __init__(self, expected, read_context, *, read_async=None, read_monitor_async=None):
         self.expected = expected
         self.read_context = read_context
         self.read_async = read_async
+        self.read_monitor_async = read_monitor_async
         self.last_tick = monotonic()
         self.failed = False
         self.failure_reason = None
         self._lock = asyncio.Lock()
         self._generation = 0
+        self._binding_generation = 0
 
     def _fail(self, reason):
         self.failed = True
@@ -318,7 +369,14 @@ class NetworkGuard:
         raise NetworkInterrupted(reason)
 
     async def check(self):
-        requested_generation = self._generation
+        await self._check(monitor=False)
+
+    async def monitor(self):
+        await self._check(monitor=True)
+
+    async def _check(self, *, monitor):
+        monitor = monitor and self.read_monitor_async is not None
+        requested_generation = self._generation if monitor else self._binding_generation
         async with self._lock:
             if self.failed:
                 raise NetworkInterrupted(self.failure_reason)
@@ -328,12 +386,15 @@ class NetworkGuard:
                 self._fail("monitor_delayed")
             # A clock tick is not a unique request ID (especially on Python 3.12
             # Windows). Only callers already waiting on this read may share it.
-            if self._generation != requested_generation:
+            generation = self._generation if monitor else self._binding_generation
+            if generation != requested_generation:
                 return
             self.last_tick = now
             try:
                 observed = (
-                    await self.read_async()
+                    await self.read_monitor_async()
+                    if monitor
+                    else await self.read_async()
                     if self.read_async is not None
                     else await asyncio.to_thread(self.read_context)
                 )
@@ -348,3 +409,5 @@ class NetworkGuard:
             if observed != self.expected:
                 self._fail("network_changed")
             self._generation += 1
+            if not monitor:
+                self._binding_generation += 1

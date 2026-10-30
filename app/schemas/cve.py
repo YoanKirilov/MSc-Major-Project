@@ -14,12 +14,42 @@ class CveLookupRequest(StrictModel):
     operation_id: UUID | None = None
 
 
+class CveVersionEvidence(StrictModel):
+    criteria: str = Field(max_length=512)
+    version_start_including: str | None = Field(default=None, max_length=80)
+    version_start_excluding: str | None = Field(default=None, max_length=80)
+    version_end_including: str | None = Field(default=None, max_length=80)
+    version_end_excluding: str | None = Field(default=None, max_length=80)
+
+
+class CveVersionAssessment(StrictModel):
+    # A comparison of published ranges and a scanner claim, never a device verdict.
+    status: Literal["possible_match", "different_versions", "unknown"] = "unknown"
+    recorded_version: str | None = Field(default=None, max_length=80)
+    reason: Literal[
+        "within_published_range",
+        "outside_published_ranges",
+        "version_unknown",
+        "conditions_unclear",
+        "ranges_unusable",
+    ] = "ranges_unusable"
+    evidence: list[CveVersionEvidence] = Field(default_factory=list, max_length=8)
+
+
+class CveGuidance(StrictModel):
+    meaning: str = Field(max_length=600)
+    limitation: str = Field(max_length=600)
+    next_steps: list[str] = Field(min_length=1, max_length=3)
+    help: str = Field(max_length=600)
+
+
 class CveReference(StrictModel):
     cve_id: str = Field(pattern=r"^CVE-\d{4}-\d{4,19}$")
     description: str = Field(max_length=1200)
     advisories: list[CveAdvisory] = Field(default_factory=list, max_length=3)
     published_at: str | None = Field(default=None, max_length=80)
     modified_at: str | None = Field(default=None, max_length=80)
+    version_assessment: CveVersionAssessment | None = None
 
     @field_validator("published_at", "modified_at", mode="before")
     @classmethod
@@ -64,10 +94,13 @@ class CveLookup(StrictModel):
     related_truncated: bool = False
     related_unverified: int = Field(default=0, ge=0)
     related_examined: int = Field(default=0, ge=0, le=40)
-    related_selection: Literal["legacy_first_page", "recent_first", "partial"] = "legacy_first_page"
+    related_selection: Literal[
+        "legacy_first_page", "recent_first", "relevance_first", "partial"
+    ] = "legacy_first_page"
     related_search_incomplete: bool = False
     ai_source: Literal["fixed", "ollama"] = "fixed"
     ai_model: str | None = Field(default=None, max_length=200)
     ai_prompt_version: str = "cve-context-1"
     ai_fallback_reason: str | None = Field(default=None, max_length=80)
     explanation: list[str] = Field(default_factory=list, max_length=6)
+    guidance: CveGuidance | None = None

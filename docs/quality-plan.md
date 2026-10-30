@@ -4,15 +4,22 @@ Version 1.0, established 28 September 2026, before the new quality-baseline live
 Scope: NetGuard's local, single-user research prototype. Owner: project author.
 Status: executable project plan; independent review and release approval pending.
 
+Current overlay, 29 October 2026: [implementation](implementation-status.md) and
+[verification](verification-status.md) take precedence over dated runtime/pass
+statements in the baseline register below. Controlled reading-view generation and
+the lab checker are implemented; independent page review, real participants and
+representative lab measurements remain pending. Pi-hole deployment remains deferred.
+This retains the original quality targets; it does not retrospectively approve them.
+
 ## 1. Basis and limits
 
 Use [ISO/IEC 25010:2023](https://www.iso.org/standard/78176.html) as the product-quality
 reference model, [NIST SP 800-218 SSDF 1.1](https://csrc.nist.gov/pubs/sp/800/218/final)
 for selected secure-development practices, and
 [ISO 9001](https://www.iso.org/standard/9001) for a quality-management approach based
-on objectives, evidence, review and corrective action. ISO's current public overview
-identifies ISO 9001:2026; this plan does not assert compliance with that edition or its
-predecessor. Check the university's required edition before an academic clause mapping.
+on objectives, evidence, review and corrective action. Confirm the university's
+required edition before an academic clause mapping. This plan does not assert
+edition-specific compliance or an independently audited management system.
 
 This is a tailored, standards-informed plan, not a complete implementation of any
 standard, an independent audit, security certification or an ISO-certified management
@@ -147,7 +154,7 @@ Local passing tests permit continued prototype evaluation, not an unqualified pr
 release. Never equate a workflow definition, a test count or coverage percentage with
 independent assurance. Pending claims must remain excluded from the dissertation results.
 
-## 7. Risk/defect and corrective-action register
+## 7. Original baseline risk/defect and corrective-action register
 
 Owner for all open actions: project author; implementation support by assistant only
 when requested. Dates below are milestones, not invented calendar commitments.
@@ -181,11 +188,11 @@ test environment; one Starlette/httpx warning remains. R11's layout/count correc
 implemented and browser-tested; reader comprehension is not yet measured. External
 evaluation, independent approval and reproducible-build gaps remain open.
 
-## 8. Completion and remaining actions
+## 8. Baseline completion and original remaining actions
 
 The plan is complete as an execution specification. Its adoption and release sign-off
 are pending the author; standards conformity is not claimed. The new baseline evidence
-is recorded in [the execution record](quality-evidence-20260928.md): 306 Python and
+is recorded in [the execution record](archive/records/quality-evidence-20260928.md): 306 Python and
 31 JavaScript tests passed; a new 4m15s Light run checked 13 of 14 discovered devices,
 and all nine explanation records validated. The remaining device stayed explicitly
 unchecked. The record separates passed local checks from pending external evaluation.

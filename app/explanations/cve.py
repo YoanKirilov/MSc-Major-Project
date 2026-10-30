@@ -1,50 +1,118 @@
-"""Explain reference matching with reviewed choices; model cannot create CVE IDs or URLs."""
+"""Outcome-specific reviewed actions. Models cannot create advice, matches or URLs."""
 
 import asyncio
 
 import httpx
 
+from app.schemas.cve import CveGuidance
 
-async def explain_cves(lookup, provider, *, busy=False):
-    lookup.ai_source = "fixed"
-    lookup.ai_fallback_reason = None
-    choices = {
-        "title": ["Published vulnerability references", "Understanding these CVE references"],
-        "meaning": [lookup.message],
-        "why_it_matters": [
-            "CVE records describe publicly reported software flaws. A matching record is a lead "
-            "to check, not proof of a flaw on this device.",
-            "A CVE is a reference number for a reported software problem. These references help "
-            "you check whether your device needs an update.",
-        ],
+PROMPT_VERSION = "cve-context-2"
+
+
+def guidance_choices(lookup):
+    references = bool(lookup.results or lookup.related_results)
+    only_other_versions = references and all(
+        item.version_assessment and item.version_assessment.status == "different_versions"
+        for item in [*lookup.results, *lookup.related_results]
+    )
+    if only_other_versions:
+        meaning = (
+            "The saved references describe affected versions outside the version recorded "
+            "by this scan. This does not verify the installed software or show that "
+            "the device is safe."
+        )
+    elif lookup.results:
+        meaning = (
+            "Some published problems may concern the recorded software version. "
+            "This does not confirm that your device is affected."
+        )
+    elif lookup.related_results:
+        meaning = (
+            "We found reports about the same software, but they have not been confirmed "
+            "to affect your device. Some may concern different versions."
+        )
+    elif lookup.status == "unavailable" or lookup.related_status in {
+        "coverage_unknown",
+        "unavailable",
+    }:
+        meaning = (
+            "This lookup could not compare the available information reliably. "
+            "We cannot tell whether a published problem may apply."
+        )
+    elif lookup.status in {"identity_unresolved", "insufficient_evidence"}:
+        meaning = (
+            "There was not enough reliable software information to compare this device "
+            "with published problems."
+        )
+    else:
+        meaning = (
+            "This lookup returned no matching published problems. "
+            "It does not establish that the device is safe or up to date."
+        )
+    help_text = (
+        "If you need help, ask the person who set up the device or its manufacturer. "
+        + ("You can share the reference numbers below with them. " if references else "")
+        + "Leave settings unchanged if you are unsure."
+    )
+    return {
+        "title": ["Understanding these CVE references"],
+        "meaning": [meaning],
+        "why_it_matters": [meaning],
         "limitations": [
             [
-                "A software fingerprint can be wrong, and vendors may fix problems without "
-                "changing the displayed version.",
-                "The detected software may be misidentified. A vendor may also have already "
-                "fixed the problem in your device's update.",
+                "The scan's software identification may be wrong. Device updates can include "
+                "fixes without changing the displayed software version.",
+                "The software name and version reported by the scan may be inaccurate. "
+                "A device update may also include fixes without changing that version number.",
             ]
         ],
         "recommended_steps": [
             [
-                "Check the device maker's update page and compare the affected versions "
-                "before making changes.",
-                "Open the device maker's support page. Check for updates and whether the "
-                "listed problem affects your installed version.",
-            ]
-        ],
-        "how_to_check": [
+                "Identify the device first. Check its model in its usual app, on its label "
+                "or in its manual; do not guess from a network address.",
+                "First identify the device and its model. Use its label, manual or usual app; "
+                "a network address alone does not identify it.",
+            ],
             [
-                "Read the linked CVE and the vendor's advisory. The scan did not test whether "
-                "the issue can be exploited.",
-                "Use the CVE link to read the details, then check the maker's advice. "
-                "This scan has not tried to exploit the problem.",
-            ]
+                "For a device you own, check for updates through its usual app or the "
+                "manufacturer's instructions for that model. Use device updates rather than "
+                "trying to replace the internal software named here.",
+                "For your own device, use its normal update feature or the maker's instructions "
+                "for that model. Update the device through those instructions; do not try "
+                "installing the internal software listed here yourself.",
+            ],
         ],
+        "how_to_check": [[help_text]],
     }
-    lookup.explanation = [choices["why_it_matters"][-1]] + [
-        choices[field][0][-1] for field in ("limitations", "recommended_steps", "how_to_check")
-    ]
+
+
+async def explain_cves(lookup, provider, *, busy=False):
+    lookup.ai_source = "fixed"
+    lookup.ai_model = None
+    lookup.ai_fallback_reason = None
+    lookup.ai_prompt_version = PROMPT_VERSION
+    choices = guidance_choices(lookup)
+
+    def save(output):
+        lookup.guidance = CveGuidance(
+            meaning=output["meaning"],
+            limitation=output["limitations"][0],
+            next_steps=output["recommended_steps"],
+            help=output["how_to_check"][0],
+        )
+        lookup.explanation = [
+            lookup.guidance.meaning,
+            lookup.guidance.limitation,
+            *lookup.guidance.next_steps,
+            lookup.guidance.help,
+        ]
+
+    save(
+        {
+            key: [row[-1] for row in options] if isinstance(options[0], list) else options[-1]
+            for key, options in choices.items()
+        }
+    )
     has_references = lookup.status in {"candidates", "no_matches"} or lookup.related_status in {
         "candidates",
         "no_matches",
@@ -74,12 +142,7 @@ async def explain_cves(lookup, provider, *, busy=False):
                     raise ValueError("invented wording")
             elif value not in alternatives:
                 raise ValueError("invented wording")
-        lookup.explanation = [
-            output["why_it_matters"],
-            *output["limitations"],
-            *output["recommended_steps"],
-            *output["how_to_check"],
-        ]
+        save(output)
         lookup.ai_source = "ollama"
     except TimeoutError:
         lookup.ai_fallback_reason = "provider_timeout"

@@ -14,10 +14,11 @@ from app.schemas.cve import CveLookup, CveReference
 from .cpe import application_cpe as application_cpe
 from .cpe import product_cpe, service_product_cpe
 from .cpe import service_cpe as service_cpe
+from .cve_versions import assess_versions
 
 NVD_API = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 MAX_RESPONSE_BYTES = 1_000_000
-LOOKUP_VERSION = "product-research-4"
+LOOKUP_VERSION = "product-research-5"
 RELATED_PAGE_SIZE = 20
 
 
@@ -41,7 +42,7 @@ def _entries(data, limit):
     return total, rows
 
 
-def _reference(cve):
+def _reference(cve, query=None):
     description = next(
         (d["value"] for d in cve["descriptions"] if d.get("lang") == "en"),
         "Open the published record for its description.",
@@ -71,6 +72,7 @@ def _reference(cve):
         advisories=advisories,
         published_at=_nvd_date(cve.get("published")),
         modified_at=_nvd_date(cve.get("lastModified")),
+        version_assessment=assess_versions(cve, query),
     )
 
 
@@ -228,11 +230,18 @@ class NvdClient:
                 unverified += 1
             elif applicability == "related":
                 try:
-                    candidates.append(_reference(cve))
+                    candidates.append(_reference(cve, result.resolved_query or result.query))
                 except (ValueError, TypeError, KeyError, AttributeError):
                     unverified += 1
         candidates.sort(
-            key=lambda item: (item.published_at or "", item.modified_at or "", item.cve_id),
+            key=lambda item: (
+                {"possible_match": 2, "unknown": 1, "different_versions": 0}[
+                    item.version_assessment.status
+                ],
+                item.published_at or "",
+                item.modified_at or "",
+                item.cve_id,
+            ),
             reverse=True,
         )
         result.related_total = total
@@ -240,7 +249,7 @@ class NvdClient:
         result.related_results = candidates[:5]
         result.related_truncated = total > len(seen) or len(candidates) > 5
         result.related_unverified = unverified
-        result.related_selection = "recent_first"
+        result.related_selection = "relevance_first"
         result.related_status = (
             "candidates"
             if candidates
@@ -306,7 +315,7 @@ class NvdClient:
             cve = entry["cve"]
             if cve.get("vulnStatus") in {"Rejected", "REJECT"}:
                 continue
-            record = _reference(cve)
+            record = _reference(cve, common.get("resolved_query") or query)
             if record.cve_id not in seen:
                 results.append(record)
                 seen.add(record.cve_id)

@@ -933,7 +933,9 @@ def test_searches_are_explicit_and_devices_without_findings_remain_searchable(ui
     expect(page.locator("#device-summaries .device-summary-group")).to_have_count(1)
     expect(page.locator("#device-summaries summary").first).to_contain_text("192.168.56.11")
     expect(page.locator("#device-search-count")).to_contain_text("Showing 1")
-    expect(page.locator("#device-search-count")).to_contain_text("4 recorded in total")
+    expect(page.locator("#device-search-count")).to_contain_text(
+        "4 addresses found; 3 checked; 1 unfinished."
+    )
     page.locator("#clearSearchButton").click()
     expect(page.locator("#deviceSearchInput")).to_have_value("192.168.56.11")
     expect(page.locator("#findingsList .finding-card").first).to_be_visible()
@@ -1123,7 +1125,9 @@ def test_many_devices_are_compact_but_every_device_can_be_found(ui):
     expect(groups).to_have_count(1)
     expect(groups.first.locator(".device-summary > summary")).to_contain_text(report.devices[-1].ip)
     expect(page.locator("#device-search-count")).to_contain_text("Showing 1")
-    expect(page.locator("#device-search-count")).to_contain_text("100 recorded in total")
+    expect(page.locator("#device-search-count")).to_contain_text(
+        "100 addresses found; 100 checked; 0 unfinished."
+    )
 
 
 @pytest.mark.parametrize("kind", ["zero", "empty", "failed"])

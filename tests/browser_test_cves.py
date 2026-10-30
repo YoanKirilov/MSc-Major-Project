@@ -11,12 +11,12 @@ import pytest
 import uvicorn
 from app.main import create_app
 from app.scanner.cve import NvdClient
-from app.schemas.cve import CveLookup
+from app.schemas.cve import CveLookup, CveReference, CveVersionAssessment
 from app.schemas.scan import ScanDocument
 from app.security.session import SessionManager
 from app.storage.annotations import AnnotationStore
 from app.storage.json_store import JsonStore
-from tests.fixtures.browser import browser_listener, wait_for_report_ready
+from tests.fixtures.browser import assert_page_reflows, browser_listener, wait_for_report_ready
 from tests.fixtures.fixtures import make_telnet_scan
 from tests.fixtures.provider import ReviewedProvider
 
@@ -210,21 +210,31 @@ def test_cve_lookup_links_and_saved_references_on_mobile(
                 if activation == "keyboard":
                     expect(retry).to_be_focused()
             assert len(submissions) == 1
+            expect(panel.locator(".cve-next-steps")).to_be_visible()
+            expect(panel.locator(".cve-next-steps")).to_contain_text("Start here")
+            expect(panel.locator(".cve-next-steps")).to_contain_text("model")
+            expect(panel.locator(".cve-next-steps")).to_contain_text("unsure")
+            related = panel.locator(".cve-related-references")
+            expect(related).not_to_have_attribute("open", "")
+            related.locator("summary").first.click()
             cve_id = "CVE-2026-10001" if version_known else "CVE-2026-10002"
             link = panel.get_by_role("link", name=cve_id, exact=True)
             expect(link).to_have_attribute("href", "https://nvd.nist.gov/vuln/detail/" + cve_id)
+            panel.get_by_text(
+                "Technical description, version evidence and sources", exact=True
+            ).first.click()
             advice = panel.get_by_role(
-                "link", name="Maker's advice — vendor.example (NVD reference)"
+                "link", name="Source reference — vendor.example (NVD reference)"
             )
             expect(advice.first).to_have_attribute("href", "https://vendor.example/security/advice")
             assert panel.locator('a[href*="/private"]').count() == 0
-            expect(panel).to_contain_text("Related software problems — version not verified")
+            expect(panel).to_contain_text("Related cases and background")
             expect(panel).to_contain_text("not matches confirmed for your device")
             if version_known:
                 expect(panel).to_contain_text("Local Ollama selected")
                 expect(panel.get_by_role("link", name="CVE-2026-10002", exact=True)).to_be_visible()
             else:
-                expect(panel).to_contain_text("Version not identified")
+                expect(panel).to_contain_text("Related reports found; impact not confirmed")
                 expect(panel.get_by_role("link", name="CVE-2026-10001", exact=True)).to_have_count(
                     0
                 )
@@ -250,6 +260,107 @@ def test_cve_lookup_links_and_saved_references_on_mobile(
             assert not errors
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
             page.screenshot(path=str(tmp_path / "cve-mobile.png"), full_page=True)
+            for width in (320, 768, 1440):
+                page.set_viewport_size({"width": width, "height": 900})
+                assert_page_reflows(page, f"CVE references at {width}px")
+            browser.close()
+    finally:
+        server.should_exit = True
+        thread.join(timeout=10)
+        listener.close()
+
+
+@pytest.mark.parametrize("background", [False, True])
+def test_saved_cve_guidance_is_readable_without_a_new_lookup(
+    monkeypatch, tmp_path, browser_engine, background
+):
+    from playwright.sync_api import expect, sync_playwright
+
+    fixture = make_telnet_scan()
+    document = ScanDocument(
+        scan_id=fixture["device"]["scan_id"],
+        phase="finished",
+        state="completed",
+        target={"mode": "known_hosts", "hosts": [fixture["device"]["ip"]]},
+        devices=[fixture["device"]],
+        services=[fixture["service"]],
+        findings=[fixture["finding"]],
+    )
+    store = JsonStore(Path(os.environ["APP_DATA_DIR"]))
+    store._create_scan(document)
+    AnnotationStore(store)._update(
+        document.scan_id,
+        cve=CveLookup(
+            service_id=fixture["service"]["service_id"],
+            checked_at="2026-10-02T20:30:44Z",
+            status="no_matches",
+            message="Earlier saved research.",
+            ai_source="ollama",
+            ai_prompt_version="cve-context-1",
+            explanation=["Use the CVE link to read the details."],
+            related_results=[
+                CveReference(
+                    cve_id="CVE-2026-10002",
+                    description="Synthetic developer description.",
+                    version_assessment=CveVersionAssessment(
+                        status="different_versions", reason="outside_published_ranges"
+                    ),
+                )
+            ]
+            if background
+            else [],
+        ),
+    )
+    before = (store._scan_dir(document.scan_id) / "annotations.json").read_bytes()
+    manager = SessionManager()
+    app = create_app(session_manager=manager)
+    listener = browser_listener()
+    port = listener.getsockname()[1]
+    monkeypatch.setenv("APP_PORT", str(port))
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+    thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+    thread.start()
+    try:
+        deadline = time.monotonic() + 10
+        while not server.started and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert server.started
+        with sync_playwright() as playwright:
+            browser = getattr(playwright, browser_engine).launch()
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            posts = []
+            page.on(
+                "request",
+                lambda request: (
+                    posts.append(request.url)
+                    if request.method == "POST" and "/session" not in request.url
+                    else None
+                ),
+            )
+            page.goto(manager.get_bootstrap_url(port).replace("/#", f"/scans/{document.scan_id}#"))
+            wait_for_report_ready(page)
+            panel = page.locator("#detailPanel .cve-references")
+            expect(panel.locator(".cve-next-steps")).to_be_visible()
+            expect(panel).not_to_contain_text("Use the CVE link")
+            expect(panel).not_to_contain_text("Local Ollama selected")
+            expect(panel.locator(".cve-next-steps")).to_contain_text("Saved research:")
+            if background:
+                expect(panel.locator(".cve-status")).to_contain_text("different versions")
+                panel.locator(".cve-research > summary").click()
+                related = panel.locator(".cve-related-references")
+                expect(related).not_to_have_attribute("open", "")
+                related.locator("summary").first.click()
+                expect(related).to_contain_text("Background: different versions")
+            else:
+                expect(panel.locator(".cve-status")).to_contain_text("No matching reports")
+                expect(panel).to_contain_text("does not establish that the device is safe")
+                expect(panel).not_to_contain_text("reference numbers below")
+            for width in (320, 390, 768, 1440):
+                page.set_viewport_size({"width": width, "height": 900})
+                assert_page_reflows(page, f"Saved CVE guidance at {width}px")
+            page.screenshot(path=str(tmp_path / "saved-cve-guidance.png"), full_page=True)
+            assert not posts
+            assert (store._scan_dir(document.scan_id) / "annotations.json").read_bytes() == before
             browser.close()
     finally:
         server.should_exit = True

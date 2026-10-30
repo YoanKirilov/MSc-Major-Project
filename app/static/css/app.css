@@ -258,6 +258,14 @@ h2 { margin-bottom: 8px; font-size: clamp(1.65rem, 2.8vw, 2.35rem); letter-spaci
 .detail-block p { margin: 0; color: #9fb3bd; line-height: 1.62; font-size: .88rem; }
 .detail-block.recommendation { margin: 1px -7px 0; padding: 17px; background: rgba(80,213,208,.055); border: 1px solid rgba(80,213,208,.12); border-radius: 10px; }
 .detail-block.recommendation h4 { color: var(--cyan); }
+.cve-next-steps { margin-block: 12px 20px; }
+.cve-next-steps h5 { margin: 14px 0 8px; font-size: 1rem; }
+.cve-next-steps ol { padding-inline-start: 1.4rem; margin-block: 8px 12px; }
+.cve-next-steps li + li { margin-block-start: 10px; }
+.cve-references :is(p, li, a) { overflow-wrap: anywhere; }
+.cve-references details > p + p { margin-block-start: 10px; }
+.cve-references ul > li + li { margin-block-start: 18px; }
+.cve-references li > details, .cve-related-references { margin-block-start: 12px; }
 .remediation-list { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: action; }
 .remediation-list li { counter-increment: action; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; margin-top: 16px; color: #b9cbd3; font-size: .95rem; line-height: 1.6; }
 .remediation-list li::before { content: counter(action); width: 20px; height: 20px; display: grid; place-items: center; color: var(--on-accent); background: var(--cyan); border-radius: 50%; font-size: .67rem; font-weight: 800; }

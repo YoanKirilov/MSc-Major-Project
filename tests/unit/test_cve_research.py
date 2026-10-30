@@ -75,7 +75,7 @@ async def test_recent_related_versions_are_found_without_an_exact_version():
     ]
     assert result.related_examined == 35
     assert result.related_total == 35 and result.related_truncated
-    assert result.related_selection == "recent_first" and not result.related_search_incomplete
+    assert result.related_selection == "relevance_first" and not result.related_search_incomplete
     assert len(calls) == 2 and calls[1]["startIndex"] == "15"
     assert result.related_results[0].published_at == "2020-02-04T00:00:00Z"
     assert result.related_results[0].modified_at == "2026-10-20T12:00:00Z"

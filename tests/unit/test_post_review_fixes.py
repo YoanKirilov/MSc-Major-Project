@@ -248,6 +248,16 @@ def test_build_identity_is_deterministic_and_source_sensitive(tmp_path):
     assert source_build_id(tmp_path) != initial
 
 
+def test_build_identity_ignores_only_editor_line_ending_conversion(tmp_path):
+    path = tmp_path / "page.html"
+    path.write_bytes(b"<p>Original</p>\r\n<p>Next</p>\r\n")
+    initial = source_build_id(tmp_path)
+    path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
+    assert source_build_id(tmp_path) == initial
+    path.write_bytes(b"<p>Changed</p>\n<p>Next</p>\n")
+    assert source_build_id(tmp_path) != initial
+
+
 def test_build_headers_and_source_changed_status_do_not_expose_paths(monkeypatch):
     monkeypatch.setattr("app.api.session.nmap_preflight", lambda _: (True, "synthetic"))
     monkeypatch.setattr("app.api.session.nmap_interface_choices", lambda _: [])

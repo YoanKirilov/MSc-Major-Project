@@ -1,5 +1,11 @@
 # Evaluation and remaining environment work
 
+Updated 29 October 2026. [Current verification](verification-status.md) distinguishes
+implementation from actual outcomes. The [controlled kit](controlled-evaluation.md)
+now provides reading-view generation, a lab expectation checker and an empty
+tool-comparison rubric. The lab checker never starts a scan. Generated model views,
+empty templates and existing home scans are not a completed reader or lab study.
+
 Automated checks establish software behaviour. They do not establish that nontechnical
 people understand the report or that every device on a live network will answer.
 
@@ -83,8 +89,10 @@ Use [the session kit](evaluation-session.md) and the header-only
 Recruit participants who do not work in computing, using the university's required
 consent/ethics process. Use synthetic examples: an observed service needing review,
 zero findings, no responding devices, an incomplete scan and an AI outage. Do not use
-participants' home-network identifiers. Counterbalance whether they see original or
-AI-selected wording first, using the same underlying facts.
+participants' home-network identifiers. Use the [controlled preparation kit](controlled-evaluation.md) with identical facts
+and layout. Counterbalance reviewed-fixed and actual model-selected wording when
+testing added AI value; original rule wording can be a third baseline. The mixed
+production report alone cannot isolate an Ollama contribution.
 
 Ask each participant, in their own words:
 

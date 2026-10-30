@@ -49,10 +49,25 @@ def test_failed_report_is_compact_without_disguising_unchecked_devices(ui):
     expect(page.locator("#resultsSummary")).to_contain_text("Scan incomplete")
     expect(page.locator("#device-summaries")).to_contain_text("connection could not be verified")
     expect(page.locator("#device-search-count")).to_contain_text("0 checked; 1 unfinished")
-    notes = page.locator("#scan-problems details")
+    notes = page.locator("#scan-problems details").filter(
+        has=page.locator("summary", has_text="View unfinished device checks")
+    )
     expect(notes).not_to_have_attribute("open", "")
     notes.locator("summary").press("Enter")
     expect(notes).to_contain_text("192.168.56.231")
+    expect(page.locator("#scan-problems")).to_contain_text("could not confirm this computer")
+    expect(page.locator("#priority-breakdown")).to_be_hidden()
+    expect(page.locator("#priority-help")).to_be_hidden()
+    cause = page.locator("#scan-problems details").filter(
+        has=page.locator("summary", has_text="View the recorded cause")
+    )
+    expect(cause).not_to_have_attribute("open", "")
+    cause.locator("summary").press("Enter")
+    expect(cause).to_contain_text("Local interface verification took too long")
+    assert (
+        page.locator("#retryHostsButton").bounding_box()["y"]
+        < page.locator("#scan-problems").bounding_box()["y"]
+    )
     expect(page.locator("#technical-devices")).to_be_visible()
     for width in (320, 390, 768, 1440):
         page.set_viewport_size({"width": width, "height": 900})

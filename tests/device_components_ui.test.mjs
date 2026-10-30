@@ -335,7 +335,7 @@ test('CVE research is collapsed and has concise eligible versus ineligible statu
   try {
     const eligible = createCvePanel(document, 'scan', { service_id: 'service', cve_lookup_available: true }, null, () => true);
     assert.equal(eligible.dataset.notePanel, 'cve');
-    assert.match(byClass(eligible, 'cve-status')[0].textContent, /research is available.*No online lookup has started/);
+    assert.match(byClass(eligible, 'cve-status')[0].textContent, /check published reports.*No online lookup has started/);
     const disclosure = byClass(eligible, 'cve-research')[0];
     assert.equal(disclosure.open, false);
     disclosure.open = true;
@@ -344,16 +344,16 @@ test('CVE research is collapsed and has concise eligible versus ineligible statu
     assert.match(disclosure.textContent, /not endorsed or certified/);
     const unavailable = createCvePanel(document, 'scan', { service_id: 'service' }, null, () => true);
     assert.equal(unavailable.querySelector('button'), null);
-    assert.match(byClass(unavailable, 'cve-status')[0].textContent, /reliable software product was not recorded/);
+    assert.match(byClass(unavailable, 'cve-status')[0].textContent, /software was not identified reliably/i);
     assert.equal(calls, 0);
   } finally { globalThis.fetch = originalFetch; }
 });
 
 test('saved CVE outcomes remain distinct and never claim a port proves vulnerability or safety', () => {
   const records = [
-    ['candidates', /saved possible CVE match.*not confirmed vulnerabilities/],
-    ['no_matches', /not proof of safety/], ['identity_unresolved', /no match is confirmed/],
-    ['insufficient_evidence', /not have enough software evidence/], ['unavailable', /evidence remains accessible/],
+    ['candidates', /Some software reports need checking/],
+    ['no_matches', /No matching reports were returned/], ['identity_unresolved', /More software detail is needed/],
+    ['insufficient_evidence', /More software detail is needed/], ['unavailable', /This check could not finish/],
   ];
   for (const [status, expected] of records) {
     const saved = { service_id: 'service', status, checked_at: 'unknown', message: 'Saved lookup result.',
@@ -361,6 +361,7 @@ test('saved CVE outcomes remain distinct and never claim a port proves vulnerabi
         { cve_id: 'javascript:alert(1)', description: 'Invalid link' }] : [], total: 2 };
     const panel = createCvePanel(document, 'scan', { service_id: 'service' }, saved, () => true);
     assert.match(byClass(panel, 'cve-status')[0].textContent, expected);
+    assert.doesNotMatch(panel.textContent, /device is safe and up to date|confirmed vulnerability found/i);
     assert.equal(byClass(panel, 'cve-research')[0].open, false);
     assert.match(panel.textContent, /Time unavailable/);
     assert.doesNotMatch(panel.textContent, /Invalid Date/);
@@ -395,9 +396,11 @@ test('related CVEs are labelled separately with canonical links and no AI outage
     related_results: [{ cve_id: 'CVE-2026-12345', description: '<img src=bad> literal description' }],
     explanation: ['Check the maker’s advice.'], ai_source: 'fixed' };
   const panel = createCvePanel(document, 'scan', { service_id: 'service' }, saved, () => true);
-  assert.match(byClass(panel, 'cve-status')[0].textContent, /Version not identified; 1 related-product/);
+  assert.match(byClass(panel, 'cve-status')[0].textContent, /Related reports found; impact not confirmed/);
   const related = byClass(panel, 'cve-related-references')[0];
-  assert.match(related.textContent, /version not verified/);
+  assert.match(related.textContent, /Related cases and background \(1\)/);
+  assert.equal(related.tagName, 'DETAILS');
+  assert.equal(related.open, false);
   assert.match(related.textContent, /other versions or settings/);
   assert.match(related.textContent, /not a complete list/);
   const link = descendants(related).find(node => node.tagName === 'A');
@@ -457,7 +460,7 @@ test('only an explicit CVE action posts a lookup; stale receipts retain newer sa
     assert.equal(button.disabled, false);
     assert.match(panel.textContent, /Newer saved lookup/);
     assert.doesNotMatch(panel.textContent, /Stale lookup/);
-    assert.match(byClass(panel, 'cve-status')[0].textContent, /No matching CVE records/);
+    assert.match(byClass(panel, 'cve-status')[0].textContent, /No matching reports were returned/);
   } finally { globalThis.fetch = originalFetch; globalThis.window = originalWindow; }
 });
 
@@ -683,7 +686,7 @@ test('cached lookup receipts preserve an open CVE description and its recorded d
   };
   try {
     panel = createCvePanel(document, 'cached-scan', { service_id: saved.service_id, cve_lookup_available: true }, saved, payload => { panel.updateNotes(payload.annotations); return true; });
-    const description = descendants(panel).find(node => node.tagName === 'SUMMARY' && node.textContent === 'Published technical description').parentElement;
+    const description = descendants(panel).find(node => node.tagName === 'SUMMARY' && node.textContent === 'Technical description, version evidence and sources').parentElement;
     description.open = true;
     await panel.querySelector('button').events.click();
     assert.ok(descendants(panel).includes(description));
@@ -700,7 +703,7 @@ test('CVE maker links show their destination and reject unsafe saved reference U
       { url: 'https://127.0.0.1/private' }, { url: 'javascript:alert(1)' }, { url: 'https://router.local/' },
     ] }] };
   const panel = createCvePanel(document, 'advisory-scan', { service_id: record.service_id }, record, () => true);
-  const advice = descendants(panel).filter(node => node.tagName === 'A' && node.textContent.startsWith("Maker's advice"));
+  const advice = descendants(panel).filter(node => node.tagName === 'A' && node.textContent.startsWith('Source reference'));
   assert.equal(advice.length, 1);
   assert.equal(advice[0].href, 'https://vendor.example/security');
   assert.match(advice[0].textContent, /vendor.example.*NVD reference/);

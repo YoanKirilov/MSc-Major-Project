@@ -88,6 +88,7 @@ def main():
         ["node", "tests/notes_ui.test.mjs"],
         ["node", "tests/nicknames_ui.test.mjs"],
         ["node", "tests/device_components_ui.test.mjs"],
+        ["node", "tests/cve_presentation_ui.test.mjs"],
         ["node", "tests/report_insights_ui.test.mjs"],
         ["node", "tests/report_export_ui.test.mjs"],
         ["node", "tests/device_library_ui.test.mjs"],

@@ -1,5 +1,9 @@
 # Local JSON lifecycle
 
+Current operating guide, reviewed 29 October 2026. See [backup instructions](storage-backups.md)
+and [verification status](verification-status.md). No automatic expiry or secure-erasure
+claim is made by this guide.
+
 The current format remains schema version 1. New fields have defaults so existing
 saved reports can be loaded. Reading history does not rewrite them. Unknown future
 schema versions are rejected rather than guessed.

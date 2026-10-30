@@ -91,3 +91,31 @@ async def test_waiting_for_capacity_does_not_invent_a_started_attempt(tmp_path, 
     assert saved.coverage.service_attempted_count == 0
     assert all(t.attempts == 0 and t.attempt_details == [] for t in saved.coverage.targets)
     assert saved.errors[-1]["code"] == "SCAN_QUEUE_EXPIRED"
+
+
+@pytest.mark.asyncio
+async def test_preprobe_guard_failure_counts_no_attempted_device(tmp_path, monkeypatch):
+    store, doc = JsonStore(tmp_path), document()
+    await store.create_scan(doc)
+    reads = 0
+
+    def observation():
+        nonlocal reads
+        reads += 1
+        if reads > 1:
+            from app.scanner.network import SnapshotUnavailable
+
+            raise SnapshotUnavailable("list_timeout")
+        return {"adapter": 1}
+
+    guard = NetworkGuard({"adapter": 1}, observation)
+    monkeypatch.setattr("app.jobs.supervisor.NetworkGuard", lambda *a, **kw: guard)
+
+    async def forbidden(*args):
+        pytest.fail("A failed pre-probe guard must not invoke the scanner")
+
+    await ScanSupervisor(store, process_runner=forbidden)._run(doc.scan_id, asyncio.Event())
+    saved = await store.load_scan(doc.scan_id)
+    assert saved.coverage.service_attempted_count == 0
+    assert all(t.attempts == 0 and t.attempt_details == [] for t in saved.coverage.targets)
+    assert saved.unfinished_device_count == 2

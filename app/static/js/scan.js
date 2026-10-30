@@ -4,7 +4,7 @@ import { renderFindingList, findingDeviceOptions, repeatedUnknownReplies } from 
 import { createReadingState, openDisclosureKeys, restoreDisclosures, bindReportNavigation, bindSupportingInformation } from './report-view.mjs?v=20261015-inclusive';
 import { readReportDeviceContext, resolveReportDeviceContext, resumeReportDeviceContext } from './report-device-context.mjs?v=20261015-inclusive';
 import { renderDeviceSummaries as renderDeviceComponents, deviceResultEntries } from './devices.mjs?v=20261014-reliability';
-import { createCvePanel } from './cves.mjs?v=20261018-lookup-receipts';
+import { createCvePanel } from './cves.mjs?v=20261029-readable-relevance';
 import { refreshNameLookup } from './name-lookup.mjs?v=20261018-improvements';
 import { renderReportInsights } from './report-insights.mjs?v=20261014-simpler-report';
 import { bindReportExport } from './report-export.mjs?v=20261014-device-first';
@@ -1195,6 +1195,9 @@ function render(data) {
   state.textContent = stateLabels[data.state] || data.state;
   count.textContent = data.findings.length;
   priorityBreakdown.textContent = ['high', 'medium', 'low', 'informational'].map((level) => `${data.findings.filter((item) => item.severity === level).length} ${level === 'informational' ? 'review only (no risk assigned)' : level + ' priority'}`).join(' · ');
+  priorityBreakdown.hidden = !data.findings.length;
+  const priorityHelp = document.querySelector('#priority-help');
+  if (priorityHelp) priorityHelp.hidden = !data.findings.length;
   coverage.textContent = coverageSummary(data);
   updateDocumentTitle();
   const displayed = currentOverview(data) || data.plain_overview;
@@ -1233,11 +1236,14 @@ function render(data) {
     item.code !== 'AI_PREFLIGHT_UNAVAILABLE'
     && !(item.code === 'SELF_SCAN_LOCAL_ROUTING' && hasSelfCheck))];
   const unfinishedNotes = unfinishedCheckNotes(data);
+  const networkStop = problems.some(problem => problem.code === 'NETWORK_INTERRUPTED');
   scanProblems.hidden = !problems.length && !unfinishedNotes.length;
   if (!scanProblems.hidden) {
     const incomplete = ['partial', 'failed', 'cancelled'].includes(data.state);
     scanProblems.append(text('strong', incomplete ? 'Scan notes and unfinished checks' : 'Scan notes'));
-    if (problems.length) {
+    if (networkStop) {
+      scanProblems.append(text('p', 'The scanner could not confirm this computer’s network connection, so it stopped. Saved results are still available.'));
+    } else if (problems.length) {
       const list = document.createElement('ul');
       problems.forEach((problem) => list.append(text('li', problem.message || 'A check did not complete.')));
       scanProblems.append(list);
@@ -1250,6 +1256,14 @@ function render(data) {
       unfinishedNotes.forEach(note => list.append(text('li', note.message)));
       details.append(list);
       scanProblems.append(details);
+    }
+    if (networkStop) {
+      const notes = document.createElement('details');
+      notes.append(text('summary', 'View the recorded cause and scan limitations'));
+      const list = document.createElement('ul');
+      problems.forEach(problem => list.append(text('li', problem.message || 'A check did not complete.')));
+      notes.append(list);
+      scanProblems.append(notes);
     }
   }
   const outdatedAi = (data.explanations || []).some((record) => record.source === 'ai' && record.prompt_version !== data.guidance_status?.ai_prompt_version);

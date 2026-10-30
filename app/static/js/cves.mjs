@@ -1,12 +1,14 @@
 import { request, CVE_LOOKUP_TIMEOUT_MS } from './api.js?v=20261018-cve-deadline';
 import { recordedTimeLabel } from './presentation.mjs?v=20261008-dates';
+import { cvePresentation, referenceRelevance, affectedVersionLabel } from './cve-presentation.mjs?v=20261029-guidance';
 
 // CVE links are constructed locally. Maker links require validated structured
 // NVD references; neither database prose nor AI can invent a destination.
 export function createCvePanel(document, scanId, service, saved, onSaved) {
-  const element = (tag, value = '') => {
+  const element = (tag, value = '', className = '') => {
     const node = document.createElement(tag);
     node.textContent = value;
+    if (className) node.className = className;
     return node;
   };
   const panel = element('section');
@@ -16,10 +18,12 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
   const availability = element('p');
   availability.className = 'cve-status status-message';
   availability.setAttribute('role', 'status');
+  const nextSteps = element('div');
+  nextSteps.className = 'cve-next-steps';
   const research = element('details');
   research.className = 'cve-research';
   research.dataset.disclosureKey = `cve:${service?.service_id || 'unidentified-service'}`;
-  research.append(element('summary', 'About CVE research and saved references'));
+  research.append(element('summary', 'View CVE references and how they were checked'));
   research.append(element('p', 'A CVE is a reference number for a publicly reported software problem. A port number alone cannot tell us which CVE applies. Possible database matches are not confirmed vulnerabilities on this device.'));
   const browse = element('a', 'Browse the CVE database (NVD)');
   browse.href = 'https://nvd.nist.gov/vuln/search';
@@ -44,21 +48,12 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
   let pendingOperation = null;
   function availabilityText(record) {
     if (!record) return eligible
-      ? 'Optional software research is available. Version matches and related-product references are kept separate. No online lookup has started.'
-      : 'CVE matching is unavailable: a reliable software product was not recorded.';
-    const count = (record.results || []).filter(item => /^CVE-\d{4}-\d{4,19}$/.test(item.cve_id)).length;
-    const related = (record.related_results || []).filter(item => /^CVE-\d{4}-\d{4,19}$/.test(item.cve_id)).length;
-    if (record.related_status === 'coverage_unknown') return 'The database did not provide enough detail to check this software. Related results remain unverified; no vulnerability was confirmed.';
-    if (related) return `${record.query ? count + ' possible version matches' : 'Version not identified'}; ${related} related-product reference${related === 1 ? '' : 's'}. None confirms a vulnerability on this device.`;
-    if (record.status === 'candidates' && count) return `${count} saved possible CVE match${count === 1 ? '' : 'es'}; not confirmed vulnerabilities on this device.`;
-    return ({ no_matches: 'No matching CVE records were returned by the saved lookup; this is not proof of safety.',
-      identity_unresolved: 'The saved lookup could not identify this software reliably; no match is confirmed.',
-      insufficient_evidence: 'The saved lookup did not have enough software evidence to match CVEs.',
-      unavailable: 'The saved CVE lookup was unavailable. Your scan evidence remains accessible.' })[record.status]
-      || 'Saved CVE research is available; matches require checking the actual software and version.';
+      ? 'You can check published reports about this software. This optional check does not scan your device again. No online lookup has started.'
+      : 'The software was not identified reliably, so published problems cannot be compared for this feature.';
+    return cvePresentation(record).headline;
   }
 
-  function references(records, parent) {
+  function references(records, parent, versionQuery = false) {
     const list = element('ul');
     records.forEach(item => {
       if (!/^CVE-\d{4}-\d{4,19}$/.test(item.cve_id)) return;
@@ -69,11 +64,14 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
       link.rel = 'noopener noreferrer';
       const details = element('details');
       details.dataset.disclosureKey = `description:${item.cve_id}`;
-      details.append(element('summary', 'Published technical description'), element('p', item.description));
-      row.append(link);
+      details.append(element('summary', 'Technical description, version evidence and sources'), element('p', item.description));
+      const relevance = referenceRelevance(item, versionQuery);
+      row.append(link, element('p', relevance.label), element('p', relevance.meaning));
+      if (item.version_assessment?.recorded_version) details.append(element('p', `Version recorded by the scanner: ${item.version_assessment.recorded_version}. This is not a verified device update version.`));
+      for (const evidence of item.version_assessment?.evidence || []) details.append(element('p', `Published affected versions: ${affectedVersionLabel(evidence)}`));
       const published = recordedTimeLabel(item.published_at, '');
       const modified = recordedTimeLabel(item.modified_at, '');
-      if (published || modified) row.append(element('p', [published && `Published: ${published}`, modified && `Updated: ${modified}`].filter(Boolean).join(' · ')));
+      if (published || modified) details.append(element('p', [published && `Published: ${published}`, modified && `Updated: ${modified}`].filter(Boolean).join(' · ')));
       row.append(details);
       for (const advisory of (item.advisories || []).slice(0, 3)) {
         try {
@@ -81,9 +79,9 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
           if (url.protocol !== 'https:' || url.username || url.password || url.hash || (url.port && url.port !== '443')
             || !/^[a-z0-9][a-z0-9.-]*\.[a-z][a-z0-9-]*$/i.test(url.hostname)
             || /\.(local|localhost|internal|lan|home\.arpa)$/i.test(url.hostname)) continue;
-          const help = element('a', `Maker's advice — ${url.hostname} (NVD reference)`);
+          const help = element('a', `Source reference — ${url.hostname} (NVD reference)`);
           help.href = url.href; help.target = '_blank'; help.rel = 'noopener noreferrer';
-          row.append(element('p', 'Check the maker and affected versions before changing settings.'), help);
+          details.append(element('p', 'This source may be written for developers. It is not necessarily an update guide for your device.'), help);
         } catch { /* Invalid saved or external URLs never become links. */ }
       }
       list.append(row);
@@ -93,6 +91,14 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
 
   function show(record) {
     availability.textContent = availabilityText(record);
+    const view = cvePresentation(record);
+    nextSteps.replaceChildren(element('p', view.meaning));
+    if (record.checked_at) nextSteps.append(element('p', `Saved research: ${recordedTimeLabel(record.checked_at)}.`, 'context-note'));
+    if (view.notice) nextSteps.append(element('p', view.notice, 'context-note'));
+    nextSteps.append(element('h5', 'Start here'));
+    const steps = element('ol');
+    view.next_steps.forEach(step => steps.append(element('li', step)));
+    nextSteps.append(steps, element('p', view.help));
     output.replaceChildren();
     output.append(element('p', record.message));
     if (record.query) {
@@ -109,14 +115,16 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
     if (record.results?.length) {
       output.append(element('h5', 'References for the recorded version'));
       output.append(element('p', `Showing ${record.results.length} of ${record.total} database records. These are possible matches, not confirmed vulnerabilities on your device.`));
-      references(record.results, output);
+      references(record.results, output, true);
     }
-    if (record.related_query) {
-      const related = element('section');
+    if (record.related_query || record.related_results?.length) {
+      const related = element('details');
       related.className = 'cve-related-references';
-      related.append(element('h5', 'Related software problems — version not verified'));
+      related.dataset.disclosureKey = 'related-cve-cases';
+      related.append(element('summary', `Related cases and background (${record.related_results?.length || 0})`));
       related.append(element('p', 'These records concern the same software product, possibly other versions or settings. They are leads to compare with the maker’s advice, not matches confirmed for your device.'));
       if (record.related_selection === 'recent_first') related.append(element('p', `Recent published cases are shown first among the ${record.related_examined || 0} records checked. This can help even when the recorded version has no exact match.`));
+      if (record.related_selection === 'relevance_first') related.append(element('p', `Possible version matches come first, then cases we could not compare, then different versions. Dates order each group within the ${record.related_examined || 0} records checked. This is a limited selection.`));
       if (record.related_search_incomplete) related.append(element('p', 'Part of the product search could not finish. Available references are preserved; check again later for a fuller selection.'));
       if (record.related_results?.length) {
         related.append(element('p', `Showing ${record.related_results.length} additional reference${record.related_results.length === 1 ? '' : 's'} from a limited product search. Records already listed above are not repeated.`));
@@ -128,10 +136,10 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
       if (record.related_unverified) related.append(element('p', `${record.related_unverified} returned record${record.related_unverified === 1 ? '' : 's'} lacked usable product applicability. We could not check whether they relate to this software; they are not a no-problems result.`));
       output.append(related);
     }
-    (record.explanation || []).forEach(line => output.append(element('p', line)));
-    if (record.explanation?.length) output.append(element('p', record.ai_source === 'ollama'
+    output.append(element('p', view.limitation));
+    output.append(element('p', view.modelSelected
       ? 'Local Ollama selected the reviewed explanation above. CVE links come from NVD.'
-      : 'Reviewed guidance is shown. CVE links come from NVD.'));
+      : 'Current reviewed guidance is shown with the saved research. CVE links come from NVD.'));
     button.textContent = 'Check CVEs again';
   }
 
@@ -161,6 +169,7 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
     if (record) show(record);
     else {
       output.replaceChildren();
+      nextSteps.replaceChildren();
       button.textContent = 'Check CVEs for this software';
       availability.textContent = availabilityText(null);
     }
@@ -239,6 +248,6 @@ export function createCvePanel(document, scanId, service, saved, onSaved) {
   }
   research.append(output);
   research.append(element('p', 'This product uses data from the NVD API but is not endorsed or certified by the NVD.'));
-  panel.append(availability, research);
+  panel.append(availability, nextSteps, research);
   return panel;
 }
