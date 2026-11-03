@@ -236,3 +236,201 @@ def test_settings_history_errors_scope_focus_and_shared_shell(engine, monkeypatc
     finally:
         server.should_exit = True
         thread.join(timeout=15)
+
+
+@pytest.fixture(params=os.getenv("UI_UX_BROWSERS", "chromium").split(","))
+def settings_polish_ui(request, monkeypatch):
+    """Real form behaviour with held reads and synthetic settings only."""
+    from playwright.sync_api import sync_playwright
+
+    monkeypatch.setenv("APP_ALLOWED_NETWORK", "192.168.56.0/24")
+
+    async def unavailable(self):
+        return False
+
+    monkeypatch.setattr(
+        "app.explanations.service.ExplanationService.provider_available", unavailable
+    )
+    state = {
+        "settings": {
+            "revision": 1,
+            "allowed_network": None,
+            "interface": "saved-adapter",
+            "retain_raw_xml": False,
+            "mdns_enabled": False,
+            "ai_enabled": True,
+        },
+        "choices": [],
+        "hold": None,
+        "held": [],
+        "updates": [],
+        "save_error": None,
+        "errors": [],
+        "forbidden": [],
+    }
+    manager = SessionManager()
+    listener = browser_listener()
+    port = listener.getsockname()[1]
+    monkeypatch.setenv("APP_PORT", str(port))
+    app = create_app(session_manager=manager)
+    server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+    thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+    thread.start()
+    try:
+        deadline = time.monotonic() + 10
+        while not server.started and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert server.started
+        base = f"http://127.0.0.1:{port}"
+        with sync_playwright() as playwright:
+            browser = getattr(playwright, request.param).launch(headless=True)
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            page.on("pageerror", lambda error: state["errors"].append(str(error)))
+
+            def status():
+                return {
+                    "interface_choices": state["choices"],
+                    "mdns_available": True,
+                    "scope_source": "automatic",
+                    "detected_network": "192.168.56.0/24",
+                    "allowed_network": "192.168.56.0/24",
+                    "ai_configured": False,
+                    "ai_available": False,
+                    "build": {
+                        "build_id": "synthetic-settings-polish",
+                        "contract_version": 3,
+                        "source_changed": False,
+                    },
+                }
+
+            def read_body(name):
+                return state["settings"] if name == "settings" else status()
+
+            def intercept(route):
+                incoming = route.request
+                if not incoming.url.startswith(base + "/"):
+                    state["forbidden"].append((incoming.method, incoming.url))
+                    route.abort()
+                    return
+                for name in ("settings", "status"):
+                    if incoming.method == "GET" and incoming.url.endswith("/api/" + name):
+                        if state["hold"] == name:
+                            state["held"].append((route, name))
+                        else:
+                            route.fulfill(
+                                content_type="application/json", body=json.dumps(read_body(name))
+                            )
+                        return
+                if incoming.method == "PATCH" and incoming.url.endswith("/api/settings"):
+                    update = incoming.post_data_json
+                    state["updates"].append(update)
+                    if state["save_error"]:
+                        route.fulfill(
+                            status=422,
+                            content_type="application/json",
+                            body=json.dumps({"detail": state["save_error"]}),
+                        )
+                    else:
+                        state["settings"].update(
+                            {
+                                key: value
+                                for key, value in update.items()
+                                if key != "expected_revision"
+                            }
+                        )
+                        state["settings"]["revision"] += 1
+                        route.fulfill(
+                            content_type="application/json", body=json.dumps(state["settings"])
+                        )
+                    return
+                if incoming.method not in {"GET", "HEAD"} and not incoming.url.endswith(
+                    "/api/session"
+                ):
+                    state["forbidden"].append((incoming.method, incoming.url))
+                    route.abort()
+                    return
+                route.continue_()
+
+            page.route("**/*", intercept)
+            try:
+                yield page, f"{base}/settings#token={manager.bootstrap_token}", state, read_body
+                assert not state["errors"]
+                assert not state["forbidden"]
+            finally:
+                browser.close()
+    finally:
+        server.should_exit = True
+        thread.join(timeout=15)
+
+
+@pytest.mark.parametrize("available_adapters", [[], ["other-adapter"]])
+def test_saved_unlisted_adapter_is_retained_until_an_explicit_change(
+    settings_polish_ui, available_adapters
+):
+    from playwright.sync_api import expect
+
+    page, url, state, _ = settings_polish_ui
+    state["choices"] = available_adapters
+    page.goto(url)
+    expect(page.locator("#save-settings")).to_be_enabled()
+    page.locator(".settings-advanced").evaluate("element => element.open = true")
+    adapter = page.locator("#interface-select")
+    expect(adapter).to_have_value("saved-adapter")
+    expect(adapter.locator("option:checked")).to_contain_text("not currently listed")
+    expect(page.locator("#interface-hint")).to_contain_text("Its choice is kept")
+
+    state["save_error"] = (
+        "The saved network adapter is unavailable. Reconnect it or choose another."
+    )
+    page.locator("#retain-raw-xml").check()
+    page.locator("#save-settings").click()
+    expect(page.locator("#settings-errors")).to_contain_text("adapter is unavailable")
+    assert state["updates"][0]["interface"] == "saved-adapter"
+    expect(adapter).to_have_value("saved-adapter")
+    expect(page.locator("#retain-raw-xml")).to_be_checked()
+
+    state["save_error"] = None
+    adapter.select_option("")
+    page.locator("#save-settings").click()
+    expect(page.locator("#settings-status")).to_contain_text("settings saved")
+    assert state["updates"][1]["interface"] is None
+    assert state["settings"]["interface"] is None
+
+
+@pytest.mark.parametrize("held_read", ["settings", "status"])
+def test_pending_configuration_reads_disable_edits_but_keep_display_choices_available(
+    settings_polish_ui, held_read
+):
+    from playwright.sync_api import expect
+
+    page, url, state, read_body = settings_polish_ui
+    state["hold"] = held_read
+    state["settings"]["allowed_network"] = "192.168.56.0/24"
+    with page.expect_request(lambda incoming: incoming.url.endswith("/api/" + held_read)):
+        page.goto(url, wait_until="domcontentloaded")
+    expect(page.locator("#settings-form")).to_have_attribute("aria-busy", "true")
+    for selector in (
+        "#scope-mode",
+        "#allowed-network",
+        "#interface-select",
+        "#retain-raw-xml",
+        "#mdns-enabled",
+        "#save-settings",
+    ):
+        expect(page.locator(selector)).to_be_disabled()
+    expect(page.locator("#themePreference")).to_be_enabled()
+    page.locator("#textSizePreference").select_option("larger")
+    expect(page.locator("html")).to_have_attribute("data-text-size", "larger")
+
+    assert len(state["held"]) == 1
+    route, name = state["held"].pop()
+    state["hold"] = None
+    route.fulfill(content_type="application/json", body=json.dumps(read_body(name)))
+    expect(page.locator("#settings-form")).not_to_have_attribute("aria-busy", "true")
+    expect(page.locator("#save-settings")).to_be_enabled()
+    expect(page.locator("#scope-mode")).to_have_value("manual")
+    expect(page.locator("#allowed-network")).to_be_enabled()
+    expect(page.locator("#allowed-network")).to_have_value("192.168.56.0/24")
+    page.locator("#allowed-network").fill("192.168.57.0/24")
+    expect(page.locator("#settings-status")).to_contain_text("Unsaved")
+    expect(page.locator("#allowed-network")).to_have_value("192.168.57.0/24")

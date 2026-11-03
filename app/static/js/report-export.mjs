@@ -121,7 +121,11 @@ function contentNodes(document, parent, content = {}) {
   }
 }
 
-function table(document, headings, rows) {
+function table(document, headings, rows, label) {
+  const wrapper = node(document, 'div', null, 'report-export-table-wrap');
+  wrapper.setAttribute('role', 'region');
+  wrapper.setAttribute('aria-label', label);
+  wrapper.setAttribute('tabindex', '0');
   const element = node(document, 'table');
   const head = node(document, 'thead');
   const headingRow = node(document, 'tr');
@@ -138,7 +142,8 @@ function table(document, headings, rows) {
     body.append(row);
   }
   element.append(head, body);
-  return element;
+  wrapper.append(element);
+  return wrapper;
 }
 
 export function renderShareReport(document, report) {
@@ -162,7 +167,7 @@ export function renderShareReport(document, report) {
     ? 'The table lists devices observed during discovery, including unfinished checks.'
     : 'The table lists explicitly selected device addresses, including unfinished checks.'));
   if (c.unlisted_target_count) coverage.append(node(document, 'p', `${c.unlisted_target_count} other candidate address${c.unlisted_target_count === 1 ? ' is' : 'es are'} not listed: ${c.unlisted_not_observed_count || 0} not observed during discovery; ${c.unlisted_skipped_count || 0} skipped; ${c.unlisted_not_scheduled_count || 0} not scheduled. These counts can overlap. No security conclusion is available for an address that was not checked.`));
-  if (c.targets?.length) coverage.append(table(document, ['Device or selected target', 'Check status', 'Recorded reason'], c.targets.map(target => [target.label, target.service_status, target.reason_code || '—'])));
+  if (c.targets?.length) coverage.append(table(document, ['Device or selected target', 'Check status', 'Recorded reason'], c.targets.map(target => [target.label, target.service_status, target.reason_code || '—']), 'Device check status'));
   article.append(coverage);
   const overview = node(document, 'section');
   overview.append(node(document, 'h3', 'Your results explained'));
@@ -179,7 +184,7 @@ export function renderShareReport(document, report) {
     const identity = Object.entries(device.identifiers || {}).filter(([, value]) => value).map(([key, value]) => `${key}: ${value}`).join(' · ');
     if (identity) item.append(node(document, 'p', identity));
     item.append(node(document, 'p', `Observed: ${device.observed_at || 'Date unavailable'}; response evidence: ${device.reachability}.`));
-    if (device.features?.length) item.append(table(document, ['Feature', 'Reported feature name', 'Connection', 'Recorded state', 'Name source'], device.features.map(feature => [feature.label, feature.name, `${String(feature.protocol).toUpperCase()} port ${feature.port}`, feature.state, feature.detection_method === 'table' ? 'Inferred from port' : feature.detection_method])));
+    if (device.features?.length) item.append(table(document, ['Feature', 'Reported feature name', 'Connection', 'Recorded state', 'Name source'], device.features.map(feature => [feature.label, feature.name, `${String(feature.protocol).toUpperCase()} port ${feature.port}`, feature.state, feature.detection_method === 'table' ? 'Inferred from port' : feature.detection_method]), `Features for ${device.label}`));
     else item.append(node(document, 'p', 'No service observations were saved for this device.'));
     deviceSection.append(item);
   }
@@ -242,6 +247,7 @@ export function bindReportExport({ button, scanId, request, getData = () => null
     const controls = node(document, 'div', null, 'report-export-controls');
     const title = node(document, 'h2', 'Print or share this report');
     title.id = 'report-export-title';
+    title.setAttribute('tabindex', '-1');
     controls.append(title, node(document, 'p', 'Choose what to include, review the preview, then print to paper or PDF or download CSV.'));
     const options = node(document, 'fieldset');
     options.append(node(document, 'legend', 'Information to include'));
@@ -258,12 +264,17 @@ export function bindReportExport({ button, scanId, request, getData = () => null
     const notes = checkbox('Include the report title and identification notes');
     const status = node(document, 'p', 'Preparing your private preview…');
     status.setAttribute('role', 'status');
-    const print = node(document, 'button', 'Print or save PDF');
-    const csv = node(document, 'button', 'Download CSV');
-    const close = node(document, 'button', 'Close preview');
-    for (const action of [print, csv, close]) action.type = 'button';
+    status.setAttribute('tabindex', '-1');
+    const print = node(document, 'button', 'Print or save PDF', 'primary-button');
+    const csv = node(document, 'button', 'Download CSV', 'secondary-button');
+    const retry = node(document, 'button', 'Retry preview', 'secondary-button');
+    const close = node(document, 'button', 'Close preview', 'secondary-button');
+    for (const action of [print, csv, retry, close]) action.type = 'button';
+    retry.hidden = true;
     print.disabled = csv.disabled = true;
-    controls.append(options, status, print, csv, close);
+    const actions = node(document, 'div', null, 'report-export-actions');
+    actions.append(print, csv, retry, close);
+    controls.append(options, status, actions);
     const content = node(document, 'div', null, 'report-export-content');
     content.setAttribute('aria-busy', 'true');
     dialog.append(controls, content);
@@ -276,6 +287,9 @@ export function bindReportExport({ button, scanId, request, getData = () => null
       const ticket = ++version;
       preview = null;
       print.disabled = csv.disabled = true;
+      // Keep keyboard context inside the dialog before disabling its focused action.
+      if (document.activeElement === retry) status.focus({ preventScroll: true });
+      retry.disabled = true;
       content.replaceChildren();
       content.setAttribute('aria-busy', 'true');
       status.textContent = 'Preparing your private preview…';
@@ -287,13 +301,17 @@ export function bindReportExport({ button, scanId, request, getData = () => null
         content.replaceChildren(renderShareReport(document, response));
         print.disabled = csv.disabled = false;
         status.textContent = 'Preview ready. Review the information below before sharing.';
+        if (document.activeElement === retry) status.focus();
+        retry.hidden = true;
       } catch (error) {
         if (ticket !== version || !dialog.open) return;
-        status.textContent = error?.message || 'The share preview could not be prepared. Close it and try again.';
-      } finally { if (ticket === version) content.setAttribute('aria-busy', 'false'); }
+        status.textContent = error?.message || 'The share preview could not be prepared. Try again.';
+        retry.hidden = false;
+      } finally { if (ticket === version) { content.setAttribute('aria-busy', 'false'); retry.disabled = false; } }
     };
     identifiers.addEventListener('change', reload);
     notes.addEventListener('change', reload);
+    retry.addEventListener('click', reload);
     print.addEventListener('click', () => { if (preview && !print.disabled) window.print(); });
     csv.addEventListener('click', () => {
       if (!preview || csv.disabled) return;
@@ -307,7 +325,7 @@ export function bindReportExport({ button, scanId, request, getData = () => null
       window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     });
     dialog.showModal();
-    close.focus();
+    title.focus();
     reload();
   };
   button.addEventListener('click', onOpen);

@@ -80,7 +80,7 @@ class Element {
 }
 
 function fakeDocument() {
-  const document = { createElement(tag) { return new Element(tag, document); } };
+  const document = { get activeElement() { return this.focused || this.body; }, createElement(tag) { return new Element(tag, document); } };
   document.body = document.createElement('body');
   return document;
 }
@@ -103,6 +103,10 @@ test('print preview is semantic text-only DOM with complete limits and compact f
   assert.equal(article.textContent.includes('Original meaning.'), false);
   assert.equal(article.textContent.includes('Original reviewed guidance'), false);
   assert.ok(all(article).filter(item => item.tagName === 'TH').every(item => item.attributes.get('scope') === 'col'));
+  const regions = all(article).filter(item => item.className === 'report-export-table-wrap');
+  assert.equal(regions.length, 2);
+  assert.deepEqual(regions.map(item => item.attributes.get('aria-label')), ['Device check status', 'Features for Device 1']);
+  assert.ok(regions.every(item => item.attributes.get('role') === 'region' && item.attributes.get('tabindex') === '0'));
 });
 
 test('discovery preview explains omitted addresses and preserves aggregate coverage and unfinished rows', () => {
@@ -135,6 +139,9 @@ test('preview opens explicitly, starts private, prints only after ready and clos
   const ui = binding(async path => { calls.push(path); return report(); });
   assert.equal(calls.length, 0);
   ui.button.click();
+  assert.equal(ui.document.focused.id, 'report-export-title');
+  assert.equal(ui.document.focused.attributes.get('tabindex'), '-1');
+  assert.equal(action(ui.document, 'Retry preview').hidden, true);
   assert.equal(action(ui.document, 'Print or save PDF').disabled, true);
   await settle();
   assert.equal(calls.length, 1);
@@ -186,9 +193,34 @@ test('failed preview disables export and sharing is unavailable while a live rep
   assert.ok(ui.document.body.textContent.includes('Synthetic storage failure'));
   assert.equal(action(ui.document, 'Print or save PDF').disabled, true);
   assert.equal(action(ui.document, 'Download CSV').disabled, true);
+  assert.equal(action(ui.document, 'Retry preview').hidden, false);
   const content = find(ui.document.body, item => item.className === 'report-export-content');
   assert.equal(content.attributes.get('aria-busy'), 'false');
   const dialog = find(ui.document.body, item => item.tagName === 'DIALOG');
   let prevented = false; dialog.fire('cancel', { preventDefault() { prevented = true; } });
   assert.equal(prevented, true); assert.equal(dialog.open, false); assert.equal(ui.document.focused, ui.button);
+});
+
+test('retry after failure uses current privacy choices and only enables export after success', async () => {
+  const paths = [];
+  let resolveRetry;
+  const ui = binding(path => {
+    paths.push(path);
+    if (paths.length === 1) return Promise.reject(Error('Preview unavailable'));
+    return new Promise(resolve => { resolveRetry = resolve; });
+  });
+  ui.button.click(); await settle();
+  const retry = action(ui.document, 'Retry preview');
+  assert.equal(retry.hidden, false);
+  retry.focus();
+  retry.click();
+  assert.equal(ui.document.activeElement.tagName, 'P');
+  assert.equal(ui.document.activeElement.attributes.get('role'), 'status');
+  assert.equal(retry.hidden, false);
+  assert.equal(retry.disabled, true);
+  assert.equal(action(ui.document, 'Print or save PDF').disabled, true);
+  assert.ok(paths[1].endsWith('include_identifiers=false&include_notes=false'));
+  resolveRetry(report()); await settle();
+  assert.equal(action(ui.document, 'Print or save PDF').disabled, false);
+  assert.equal(retry.hidden, true);
 });

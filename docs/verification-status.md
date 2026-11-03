@@ -1,8 +1,24 @@
 # Current verification status
 
-Updated 29 October 2026. Implementation, automated verification, live observations,
+Updated 3 November 2026. Implementation, automated verification, live observations,
 participant research and release approval are distinct. No complete release or
 reader-effectiveness claim is made.
+
+## UI and UX polish 3 November 2026
+
+[Change and verification record](archive/records/ui-ux-polish-20261103.md): Settings
+preserves unavailable saved adapters and guards loading edits; export receives themed,
+responsive controls, table scrolling, explicit retry and keyboard orientation; report
+paragraph and empty-action spacing are corrected; no-script feedback is added.
+
+315 JavaScript checks and 39 final focused Python checks passed, with lint/format
+and whitespace checks passing. The broader offline invocation retained 1,044 passes,
+10 failures, five skips and 181 deselections; process/temporary-path access restrictions
+prevent a green gate. Browser setup is blocked by Windows named-pipe access before
+any test body ran. Current visual and complete release acceptance remain incomplete.
+No live scan, model call or public CVE request was made.
+
+Earlier entries below retain their original 29 October scope and dates.
 
 ## Latest CVE content verification
 

@@ -111,6 +111,20 @@ def test_home_and_report_explain_disabled_javascript_without_starting_work(ui):
         disabled.goto(base + "/scans/" + reports["rich"].scan_id)
         expect(warning).to_be_visible()
         expect(warning).to_contain_text("Your saved results remain")
+        disabled.goto(base + "/settings")
+        expect(warning).to_be_visible()
+        expect(warning).to_contain_text("has not changed your settings")
+        for control in (
+            "#scope-mode",
+            "#allowed-network",
+            "#interface-select",
+            "#retain-raw-xml",
+            "#mdns-enabled",
+        ):
+            expect(disabled.locator(control)).to_be_disabled()
+        disabled.goto(base + "/history")
+        expect(warning).to_be_visible()
+        expect(warning).to_contain_text("no scan was started")
     finally:
         context.close()
     assert not forbidden

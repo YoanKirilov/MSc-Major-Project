@@ -77,6 +77,7 @@ def main():
         ],
         ["node", "tests/api_ui.test.mjs"],
         ["node", "tests/appearance_ui.test.mjs"],
+        ["node", "tests/settings_ui.test.mjs"],
         ["node", "tests/dashboard_ui.test.mjs"],
         ["node", "tests/setup_tools_ui.test.mjs"],
         ["node", "tests/history_ui.test.mjs"],

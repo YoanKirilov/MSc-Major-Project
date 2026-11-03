@@ -15,19 +15,36 @@ const errorSummary = document.querySelector('#settings-errors');
 const errorMessage = document.querySelector('#settings-error-message');
 const errorList = document.querySelector('#settings-error-list');
 const reloadButton = document.querySelector('#reload-settings');
+const discardButton = document.querySelector('#discard-settings');
+const interfaceHint = document.querySelector('#interface-hint');
+const defaultInterfaceHint = interfaceHint.textContent;
 const fieldErrors = { 'allowed-network': 'allowed-network-error', 'interface-select': 'interface-error',
   'mdns-enabled': 'mdns-error' };
 let revision = null;
 let generation = 0;
 let saving = false;
+let loading = false;
+let mdnsUnavailable = false;
 let baseline = '';
 let dirty = false;
+function syncSettingsControls() {
+  const unavailable = loading || revision === null;
+  scopeMode.disabled = interfaceSelect.disabled = retainRawXml.disabled = unavailable;
+  allowedNetwork.disabled = unavailable || scopeMode.value === 'automatic';
+  mdnsEnabled.disabled = unavailable || mdnsUnavailable;
+  saveButton.disabled = unavailable || saving;
+  discardButton.disabled = loading || saving;
+  reloadButton.disabled = loading || saving;
+  if (loading || saving) form.setAttribute('aria-busy', 'true');
+  else form.removeAttribute('aria-busy');
+}
 function scannerValues() {
   return { allowed_network: scopeMode.value === 'automatic' ? null : allowedNetwork.value.trim() || null,
     interface: interfaceSelect.value || null, retain_raw_xml: retainRawXml.checked,
     mdns_enabled: mdnsEnabled.checked, ai_enabled: true };
 }
 function trackChanges() {
+  if (loading || revision === null) return;
   dirty = Boolean(baseline) && baseline !== JSON.stringify(scannerValues());
   document.querySelector('#discard-settings').hidden = !dirty;
   if (!saving && baseline) pageStatus.textContent = dirty
@@ -98,7 +115,7 @@ function networkError(value) {
 
 function showScopeMode() {
   const automatic = scopeMode.value === 'automatic';
-  allowedNetwork.disabled = automatic;
+  allowedNetwork.disabled = loading || revision === null || automatic;
   allowedNetwork.required = !automatic;
   document.querySelector('#manual-network-field').hidden = automatic;
   clearErrors();
@@ -113,7 +130,8 @@ document.querySelector('#check-ai').addEventListener('click', async (event) => {
 
 async function loadSettings() {
   const current = ++generation;
-  saveButton.disabled = true;
+  loading = true;
+  syncSettingsControls();
   clearErrors();
   pageStatus.textContent = 'Loading your saved settings…';
   try {
@@ -143,17 +161,27 @@ async function loadSettings() {
     automaticOption.value = '';
     automaticOption.textContent = 'Automatic';
     interfaceSelect.append(automaticOption);
-    const choices = status.interface_choices || (settings.interface ? [settings.interface] : []);
+    const availabilityKnown = responses[1].status === 'fulfilled' && Array.isArray(status.interface_choices);
+    const choices = [...new Set((Array.isArray(status.interface_choices) ? status.interface_choices : [])
+      .filter(name => typeof name === 'string' && name))];
+    const savedInterface = settings.interface || '';
+    const missingSavedInterface = savedInterface && !choices.includes(savedInterface);
+    if (missingSavedInterface) choices.push(savedInterface);
+    interfaceHint.textContent = missingSavedInterface
+      ? `${defaultInterfaceHint} ${availabilityKnown ? 'The saved adapter was not returned by the current availability check.' : 'Availability of the saved adapter could not be checked.'} Its choice is kept; reconnect it or explicitly choose another option if needed before saving.`
+      : defaultInterfaceHint;
     choices.forEach((name) => {
       const option = document.createElement('option');
       option.value = name;
-      option.textContent = name;
-      option.selected = name === settings.interface;
+      option.textContent = name === savedInterface && missingSavedInterface
+        ? `${name} (saved; ${availabilityKnown ? 'not currently listed' : 'availability unconfirmed'})` : name;
+      option.selected = name === savedInterface;
       interfaceSelect.append(option);
     });
+    interfaceSelect.value = savedInterface;
     retainRawXml.checked = settings.retain_raw_xml;
     mdnsEnabled.checked = settings.mdns_enabled;
-    mdnsEnabled.disabled = responses[1].status === 'fulfilled' && !status.mdns_available && !settings.mdns_enabled;
+    mdnsUnavailable = responses[1].status === 'fulfilled' && !status.mdns_available && !settings.mdns_enabled;
     mdnsStatus.textContent = responses[1].status !== 'fulfilled'
       ? 'Device-announcement availability could not be checked. Your saved choice is unchanged.'
       : status.mdns_available
@@ -162,7 +190,6 @@ async function loadSettings() {
         ? 'Local device announcements are unavailable. Turn this option off before saving settings.'
         : 'Optional local device announcements are unavailable in this installation.';
     aiStatus.textContent = responses[1].status === 'fulfilled' ? ollamaStatusText(status) : 'Ollama availability could not be checked. Use Check Ollama again to retry.';
-    saveButton.disabled = false;
     baseline = JSON.stringify(scannerValues());
     dirty = false;
     document.querySelector('#discard-settings').hidden = true;
@@ -172,6 +199,11 @@ async function loadSettings() {
     revision = null;
     pageStatus.textContent = 'Settings are unavailable. No changes have been saved.';
     showError(error.message, { reload: true, loading: true });
+  } finally {
+    if (current === generation) {
+      loading = false;
+      syncSettingsControls();
+    }
   }
 }
 
@@ -198,9 +230,7 @@ form.addEventListener('submit', async (event) => {
   const payload = { expected_revision: revision, ...submitted };
 
   saving = true;
-  saveButton.disabled = true;
-  reloadButton.disabled = true;
-  form.setAttribute('aria-busy', 'true');
+  syncSettingsControls();
   pageStatus.textContent = 'Saving your settings…';
   try {
     const saved = await request('/api/settings', { method: 'PATCH', body: JSON.stringify(payload) });
@@ -225,9 +255,7 @@ form.addEventListener('submit', async (event) => {
       { field, reload: error.status === 409 });
   } finally {
     saving = false;
-    saveButton.disabled = revision === null;
-    reloadButton.disabled = false;
-    form.removeAttribute('aria-busy');
+    syncSettingsControls();
   }
 });
 
