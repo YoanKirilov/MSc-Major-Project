@@ -1,6 +1,6 @@
 import { request } from './api.js?v=20261018-cve-deadline';
 import { recordedTimeLabel } from './presentation.mjs?v=20261014-dates';
-import { createDeviceLibrary, deviceReportHref, DEVICE_PAGE_SIZE, DEVICE_ROOM_LIMIT, DEVICE_VIEWS, validDeviceLabels } from './device-library-model.mjs?v=20261015-inclusive';
+import { createDeviceLibrary, deviceReportHref, DEVICE_PAGE_SIZE, DEVICE_ROOM_LIMIT, DEVICE_VIEWS, validDeviceLabels } from './device-library-model.mjs?v=20261103-address-time';
 import { createDeviceContext } from './device-library-context.mjs?v=20261014-return-context';
 
 const get = name => document.querySelector(`#device-library-${name}`);
@@ -85,7 +85,9 @@ function deviceRow(item) {
   reports.append(text('summary', 'Saved check details and reports'));
   reports.append(text('p', 'These links open saved results without running a scan. Dates cover the saved reports included here, not the device’s whole history.', 'field-hint'));
   reports.append(deviceFacts([
-    ['Last recorded address', item.last_ip || 'Not recorded'],
+    ['Last recorded address', item.last_ip
+      ? `${item.last_ip} · ${recordedTimeLabel(item.last_ip_observed_at)}`
+      : 'Not recorded'],
     ['Recorded network', item.network || 'Not recorded'],
     ['First recorded observation', recordedTimeLabel(item.first_observed)],
     ['Saved reports in this inventory', String(item.report_count)],

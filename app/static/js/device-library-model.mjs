@@ -41,6 +41,8 @@ export function validateDevicePage(value) {
       || !label(item.display_name, 500) || !label(item.last_ip, 128)
       || !(item.network === null || label(item.network, 128))
       || ![item.first_observed, item.last_observed].every(time => time === null || label(time, 64))
+      || !(item.last_ip_observed_at === undefined || item.last_ip_observed_at === null
+        || label(item.last_ip_observed_at, 64))
       || ![item.report_count, item.review_count, item.unfinished_count].every(count)
       || !validDeviceLabels(item.annotations) || typeof item.editable !== 'boolean'
       || !(item.identity_note === undefined || label(item.identity_note, 500))

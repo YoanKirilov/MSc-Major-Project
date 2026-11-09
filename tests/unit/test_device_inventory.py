@@ -84,6 +84,7 @@ def test_inventory_groups_only_unique_mac_with_same_valid_network(tmp_path):
     assert inventory["total"] == 6
     matched = next(item for item in inventory["items"] if item["report_count"] == 2)
     assert matched["last_ip"] == "192.168.0.15"
+    assert matched["last_ip_observed_at"] == "2026-10-13T12:00:00Z"
     assert matched["first_observed"] == first.created_at
     assert matched["last_observed"] == "2026-10-13T12:00:00Z"
     assert matched["network"] == "192.168.0.0/24"
@@ -92,6 +93,20 @@ def test_inventory_groups_only_unique_mac_with_same_valid_network(tmp_path):
     )
     assert missing_item["report_count"] == 1
     assert matched["unfinished_count"] == 0
+
+
+@pytest.mark.parametrize("observed", ["", "invalid-date"])
+def test_latest_address_does_not_borrow_an_older_observation_time(tmp_path, observed):
+    store = JsonStore(tmp_path)
+    earlier = save(store, document(created="2026-10-12T12:00:00Z"))
+    latest = document(created="2026-10-13T12:00:00Z", ip="192.168.0.15")
+    latest.devices[0].observed_at = observed
+    save(store, latest)
+    item = DeviceInventory(store).list()["items"][0]
+    assert item["report_count"] == 2
+    assert item["last_ip"] == "192.168.0.15"
+    assert item["last_ip_observed_at"] is None
+    assert item["last_observed"] == earlier.devices[0].observed_at
 
 
 @pytest.mark.parametrize(

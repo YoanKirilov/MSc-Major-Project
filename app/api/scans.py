@@ -154,7 +154,7 @@ async def _create_validated_live_scan(
         return await _perform_validated_live_scan(
             request, body, retry_of=retry_of, reserved_id=scan_id, start_operation=operation
         )
-
+  
     async def validate_recovery(doc):
         from app.scanner.network import connection_snapshot
 

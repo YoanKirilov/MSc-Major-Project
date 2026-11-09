@@ -92,6 +92,7 @@ def main():
         ["node", "tests/cve_presentation_ui.test.mjs"],
         ["node", "tests/report_insights_ui.test.mjs"],
         ["node", "tests/report_export_ui.test.mjs"],
+        ["node", "tests/word_help_ui.test.mjs"],
         ["node", "tests/device_library_ui.test.mjs"],
         ["node", "tests/device_library_context_ui.test.mjs"],
         ["node", "tests/live_server_bridge.test.mjs"],

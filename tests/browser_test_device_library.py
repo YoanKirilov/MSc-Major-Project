@@ -24,6 +24,7 @@ def device(index):
         "device_key": key(index),
         "display_name": f"Household device {index}",
         "last_ip": f"192.168.56.{index}",
+        "last_ip_observed_at": "2026-10-13T15:32:17Z",
         "network": "192.168.56.0/24",
         "first_observed": "2026-10-10T09:00:00Z",
         "last_observed": "2026-10-14T09:00:00Z",
@@ -275,7 +276,11 @@ def test_device_inventory_foregrounds_recognition_and_review_keeps_history_reach
             "Saved reports in this inventory",
         ]
     )
-    expect(history).to_contain_text("192.168.56.1")
+    address_recorded = page.evaluate(
+        "value => new Date(value).toLocaleString(undefined, {timeZoneName: 'short'})",
+        state["items"][0]["last_ip_observed_at"],
+    )
+    expect(history.locator("dd").first).to_have_text(f"192.168.56.1 · {address_recorded}")
     expect(history).to_contain_text("192.168.56.0/24")
     first_seen = page.evaluate(
         "value => new Date(value).toLocaleString(undefined, {timeZoneName: 'short'})",

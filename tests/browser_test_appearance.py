@@ -230,7 +230,8 @@ def test_settings_controls_fit_fieldsets_with_long_choices_and_enlarged_text(ui,
                 """fieldsets => fieldsets.map(fieldset => {
                     const parent = fieldset.getBoundingClientRect();
                     return {width: parent.width, children: [...fieldset.querySelectorAll(
-                        'legend, input:not([type=checkbox]), select, button')].map(child => {
+                        'legend, input:not([type=checkbox]), select, button:not(.word-help)')
+                    ].map(child => {
                         const rect = child.getBoundingClientRect();
                         return {tag: child.tagName, id: child.id, left: rect.left - parent.left,
                             right: rect.right - parent.left, width: rect.width,
@@ -245,6 +246,21 @@ def test_settings_controls_fit_fieldsets_with_long_choices_and_enlarged_text(ui,
                     )
                     if child["tag"] != "LEGEND":
                         assert child["height"] >= 44, child
+    # The 44px assertion above remains for standalone controls. Inline words
+    # use WCAG's sentence/line-height exception and keep their own semantics.
+    inline = page.locator("#settings-form p button.word-help").evaluate_all(
+        """nodes => nodes.filter(node => node.getClientRects().length).map(node => ({
+            inline: getComputedStyle(node).display === 'inline',
+            type: node.type, tabIndex: node.tabIndex,
+            described: !!document.getElementById(node.getAttribute('aria-describedby'))
+                ?.textContent.trim(),
+        }))"""
+    )
+    assert inline
+    assert all(
+        item["inline"] and item["type"] == "button" and item["tabIndex"] == 0 and item["described"]
+        for item in inline
+    )
     page.set_viewport_size({"width": 320, "height": 900})
     page.locator(".settings-advanced").scroll_into_view_if_needed()
     page.screenshot(path=tmp_path / "expanded-settings-200-percent-320.png")

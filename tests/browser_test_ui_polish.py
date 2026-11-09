@@ -95,6 +95,19 @@ def test_export_dialog_reflows_keeps_privacy_and_keyboard_context(
             ],
         )
         assert measurements and all(item["ratio"] >= 4.5 for item in measurements), measurements
+    first_control = dialog.get_by_role("checkbox").first
+    last_region = regions.last
+    last_region.focus()
+    page.keyboard.press("Tab")
+    expect(first_control).to_be_focused()
+    expect(first_control).to_be_in_viewport()
+    page.keyboard.press("Shift+Tab")
+    expect(last_region).to_be_focused()
+    expect(last_region).to_be_in_viewport()
+    page.locator("#report-export-title").focus()
+    page.keyboard.press("Shift+Tab")
+    expect(last_region).to_be_focused()
+    expect(last_region).to_be_in_viewport()
     page.locator("#report-export-title").focus()
     for key in ["Tab"] * 9 + ["Shift+Tab"] * 9:
         page.keyboard.press(key)

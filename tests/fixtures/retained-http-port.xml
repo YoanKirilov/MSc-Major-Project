@@ -1,0 +1,2 @@
+<!-- Selected genuine port elements; identifying host context and other output omitted. Full unmodified XML is in PRIVATE-originals. -->
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack" /><service name="http" product="lighttpd" version="1.4.67" method="probed" conf="10" /></port>

@@ -74,6 +74,22 @@ class Element {
   fire(name, event = {}) { for (const listener of this.listeners.get(name) || []) listener(event); }
   click() { if (!this.disabled) this.fire('click'); }
   focus() { this.document.focused = this; }
+  get tabIndex() {
+    if (this.attributes.has('tabindex')) return Number(this.attributes.get('tabindex'));
+    return ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(this.tagName) ? 0 : -1;
+  }
+  getClientRects() {
+    for (let current = this; current; current = current.parent) if (current.hidden) return [];
+    return [{}];
+  }
+  querySelectorAll(selector) {
+    const selectors = selector.split(',').map(value => value.trim());
+    return all(this).slice(1).filter(item => selectors.some(value => {
+      if (value === '[tabindex]') return item.attributes.has('tabindex');
+      if (value === 'a[href]') return item.tagName === 'A' && item.attributes.has('href');
+      return item.tagName === value.toUpperCase();
+    }));
+  }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter(value => value !== this); }
   showModal() { this.open = true; }
   close() { this.open = false; this.fire('close'); }
@@ -223,4 +239,76 @@ test('retry after failure uses current privacy choices and only enables export a
   resolveRetry(report()); await settle();
   assert.equal(action(ui.document, 'Print or save PDF').disabled, false);
   assert.equal(retry.hidden, true);
+});
+
+function press(dialog, key = 'Tab', modifiers = {}) {
+  let prevented = false;
+  dialog.fire('keydown', { key, ...modifiers, preventDefault() { prevented = true; } });
+  return prevented;
+}
+
+test('export Tab boundaries refresh when the preview adds focusable table regions', async () => {
+  let resolve;
+  const ui = binding(() => new Promise(done => { resolve = done; }));
+  ui.button.click();
+  const dialog = find(ui.document.body, item => item.tagName === 'DIALOG');
+  const first = find(dialog, item => item.type === 'checkbox');
+  const close = action(ui.document, 'Close preview');
+  close.focus();
+  assert.equal(press(dialog), true);
+  assert.equal(ui.document.activeElement, first);
+  assert.equal(press(dialog, 'Tab', { shiftKey: true }), true);
+  assert.equal(ui.document.activeElement, close);
+  resolve(report()); await settle();
+  const regions = all(dialog).filter(item => item.className === 'report-export-table-wrap');
+  const last = regions.at(-1);
+  assert.ok(last && last.tabIndex === 0);
+  first.focus();
+  assert.equal(press(dialog, 'Tab', { shiftKey: true }), true);
+  assert.equal(ui.document.activeElement, last);
+  assert.equal(press(dialog), true);
+  assert.equal(ui.document.activeElement, first);
+  ui.controller.destroy();
+});
+
+test('export heading and retry status enter the current focus cycle without losing keyboard context', async () => {
+  let resolveRetry;
+  let calls = 0;
+  const ui = binding(() => ++calls === 1 ? Promise.reject(Error('Preview unavailable'))
+    : new Promise(done => { resolveRetry = done; }));
+  ui.button.click(); await settle();
+  const dialog = find(ui.document.body, item => item.tagName === 'DIALOG');
+  const first = find(dialog, item => item.type === 'checkbox');
+  const close = action(ui.document, 'Close preview');
+  assert.equal(ui.document.activeElement.id, 'report-export-title');
+  assert.equal(press(dialog, 'Tab', { shiftKey: true }), true);
+  assert.equal(ui.document.activeElement, close);
+  const retry = action(ui.document, 'Retry preview');
+  assert.equal(retry.hidden, false);
+  retry.focus();
+  assert.equal(press(dialog), false);
+  retry.click();
+  assert.equal(retry.disabled, true);
+  assert.equal(ui.document.activeElement.attributes.get('role'), 'status');
+  assert.equal(press(dialog), true);
+  assert.equal(ui.document.activeElement, first);
+  resolveRetry(report()); await settle();
+  assert.equal(retry.hidden, true);
+  ui.controller.destroy();
+});
+
+test('export preserves native interior traversal, Escape and browser modifier shortcuts', async () => {
+  const ui = binding(async () => report());
+  ui.button.click(); await settle();
+  const dialog = find(ui.document.body, item => item.tagName === 'DIALOG');
+  const inputs = all(dialog).filter(item => item.type === 'checkbox');
+  inputs[0].focus();
+  assert.equal(press(dialog), false);
+  for (const modifier of ['ctrlKey', 'altKey', 'metaKey']) {
+    inputs[0].focus();
+    assert.equal(press(dialog, 'Tab', { shiftKey: true, [modifier]: true }), false);
+    assert.equal(ui.document.activeElement, inputs[0]);
+  }
+  assert.equal(press(dialog, 'Escape'), false);
+  ui.controller.destroy();
 });

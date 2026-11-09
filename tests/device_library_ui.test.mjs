@@ -306,3 +306,11 @@ test('unchanged revisions and contradictory label receipts cannot erase a draft'
     assert.equal(app.calls.length, 2);
   }
 });
+
+test('address time is independent of the newest valid device observation', () => {
+  const dated = page([device(1, { last_ip_observed_at: '2026-10-13T15:32:17Z' })]);
+  assert.equal(validateDevicePage(dated).items[0].last_ip_observed_at, '2026-10-13T15:32:17Z');
+  assert.equal(validateDevicePage(page([device(1, { last_ip_observed_at: null })])).items[0].last_ip_observed_at, null);
+  assert.equal(validateDevicePage(page()).items[0].last_ip_observed_at, undefined);
+  assert.throws(() => validateDevicePage(page([device(1, { last_ip_observed_at: 123 })])));
+});

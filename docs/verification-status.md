@@ -87,3 +87,38 @@ evidence files remained unchanged in that review. These results precede 29 Octob
 
 Current runtime health requires a fresh check. Historical build IDs and statements
 that a backend was ready/running are not live status monitors.
+
+## 3 November local model comparison and address timestamp
+
+[The completed comparison](model-comparison-20261103.md) records 54 real local
+provider requests across three models, six synthetic cases and three repetitions.
+Exact payloads, raw responses, model digests and performance measurements are in
+the workspace supporting-materials supplement `model-comparison-20261103/`.
+This supplies model-provider measurements; it does not complete the separate
+reader/comprehension, assistive-technology or intended Ubuntu lab evaluation.
+
+The saved-device API and UI now pair the last recorded address with its own
+observation timestamp. Focused verification: 38 Python and 23 JavaScript checks
+passed; Ruff, JavaScript syntax and whitespace checks passed. Browser verification
+remains blocked by WinError 5 named-pipe denial; computer-use fallback could not
+initialise its Node runtime. No browser pass, hosted CI pass, independent release
+approval or new commit is claimed. These are local changes after base 72b717f.
+
+## Browser CI corrections 4 November 2026
+
+[Correction record](archive/records/browser-ci-fixes-20261104.md): explicit export
+Tab/Shift+Tab wrapping, dynamic table-region traversal and history navigation
+readiness changes are applied locally. The two new failing focus regressions now
+pass. All 319 current JavaScript checks and 37 focused Python checks passed, as did
+lint, formatting and syntax/whitespace checks. The browser attempt was blocked at
+setup by Windows named-pipe permissions; no browser test body passed in that run.
+
+GitHub publication was blocked by the integration's write-access 403 and native
+Git permission/pipe failures. The seven-file patch is retained in the workspace
+GitHub-review evidence folder. No push, hosted rerun, merge or new hosted pass is
+claimed; the original 72b717f failures remain part of the record. Earlier timestamp
+and documentation changes remain uncommitted and were not included in the patch.
+
+## Contextual word help 6 November 2026
+
+[Implementation and verification record](archive/records/contextual-word-help-20261106.md): 50 reviewed terms now have inline hover/focus/touch explanations. The genuine Light self-scan and read-only UI review are retained separately. Full offline verification passed (1,056 Python tests; five skipped), as did 324 JavaScript tests, 18 new browser cases, three final scroll checks and 32 export/history cases across Chromium, Firefox and WebKit. Lint, formatting and syntax checks passed. Earlier Windows permission failures passed with the required process permissions. These local results do not establish a new hosted GitHub pass, a participant usability study or independent accessibility approval.

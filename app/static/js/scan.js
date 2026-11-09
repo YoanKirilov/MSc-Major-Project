@@ -7,7 +7,7 @@ import { renderDeviceSummaries as renderDeviceComponents, deviceResultEntries } 
 import { createCvePanel } from './cves.mjs?v=20261029-readable-relevance';
 import { refreshNameLookup } from './name-lookup.mjs?v=20261018-improvements';
 import { renderReportInsights } from './report-insights.mjs?v=20261014-simpler-report';
-import { bindReportExport } from './report-export.mjs?v=20261103-ui-polish';
+import { bindReportExport } from './report-export.mjs?v=20261104-focus-wrap';
 import { createNoteState, checkStatus, projectNotes, confirmedTitleReceipt } from './notes.mjs?v=20261015-edit-recovery';
 import { createNicknameState, projectNicknames } from './nicknames.mjs?v=20261007-followup';
 import { incompleteReportLead, unfinishedCheckNotes, recordedTimeLabel, localFeatureHelp, readableOverview, scanComputerCoverage, actionDeviceLabel, recordedDeviceRole, matchesSearch, deviceSearchValues, deviceLabel, reviewItemTitle, confidenceLabel, actionGuidance, wordingLabels, savedCheckNote, webPageInstructions, firstActionPrecaution } from './presentation.mjs?v=20261018-lookup-outcomes';

@@ -17,7 +17,7 @@ def test_pages_cap_at_24_and_explicit_navigation_replaces_page(history_browser):
     from playwright.sync_api import expect
 
     page, base, calls, _ = history_browser
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     page.locator('#history-pagination [aria-label="Page 2"]').click()
     wait_for_page(page)
@@ -37,7 +37,7 @@ def test_filters_load_immediately_reset_page_and_clear_selection(history_browser
     from playwright.sync_api import expect
 
     page, base, calls, _ = history_browser
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     page.locator('#history-pagination [aria-label="Page 2"]').click()
     wait_for_page(page)
@@ -56,7 +56,7 @@ def test_individual_delete_safe_default_escape_and_undo(history_browser):
     from playwright.sync_api import expect
 
     page, base, _, controls = history_browser
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     trigger = page.locator("[data-report-delete]").first
     trigger.click()
@@ -80,7 +80,7 @@ def test_select_this_page_is_bounded_and_never_selects_other_pages(history_brows
     from playwright.sync_api import expect
 
     page, base, _, controls = history_browser
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     page.locator("#history-select-all").check()
     expect(page.locator("[data-report-select]:checked")).to_have_count(24)
@@ -105,7 +105,7 @@ def test_partial_delete_keeps_changed_or_active_selections(history_browser):
         controls["reports"][1]["scan_id"]: "changed",
         controls["reports"][2]["scan_id"]: "active",
     }
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     for index in range(3):
         page.locator("[data-report-select]").nth(index).check()
@@ -123,7 +123,7 @@ def test_uncertain_failed_delete_is_not_repeated_automatically(history_browser):
 
     page, base, _, controls = history_browser
     controls["delete_failure"] = True
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     page.locator("[data-report-select]").first.check()
     page.locator("#history-delete-selected").click()
@@ -143,7 +143,7 @@ def test_pending_delete_disables_duplicate_submission_and_page_changes(history_b
 
     page, base, _, controls = history_browser
     controls["hold_delete"] = True
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     page.locator("[data-report-delete]").first.click()
     page.locator("#history-delete-confirm").click()
@@ -163,7 +163,7 @@ def test_running_reports_are_ineligible_even_with_full_page_selection(history_br
 
     page, base, _, controls = history_browser
     controls["reports"][0].update(state="running", phase="service_scan", deletable=False)
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     first = page.locator("#history-list > li").first
     expect(first.locator("[data-report-select]")).to_be_disabled()
@@ -178,7 +178,7 @@ def test_deleting_last_page_item_corrects_page_once(history_browser):
 
     page, base, calls, controls = history_browser
     controls["report_count"] = 25
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     page.locator('#history-pagination [aria-label="Page 2"]').click()
     wait_for_page(page, 1)
@@ -199,7 +199,7 @@ def test_viewport_effect_respects_motion_without_hiding_data_or_mobile_actions(
     page, base, calls, controls = history_browser
     page.emulate_media(reduced_motion=motion)
     page.set_viewport_size({"width": 320, "height": 844})
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     row = page.locator("#history-list > li").first
     row.scroll_into_view_if_needed()

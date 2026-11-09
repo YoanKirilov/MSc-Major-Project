@@ -427,6 +427,8 @@ class DeviceInventory:
                 "device_key": device_key,
                 "display_name": name or latest["name"],
                 "last_ip": latest["ip"],
+                # Keep this date attached to this address, even when it is unknown.
+                "last_ip_observed_at": iso_z(latest["observed"]),
                 "network": group["network"],
                 "first_observed": iso_z(min(times)) if times else None,
                 "last_observed": iso_z(max(times)) if times else None,

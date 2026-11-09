@@ -283,6 +283,24 @@ export function bindReportExport({ button, scanId, request, getData = () => null
     close.addEventListener('click', reset);
     dialog.addEventListener('cancel', event => { event.preventDefault(); reset(); });
     dialog.addEventListener('close', () => { ++version; preview = null; button.focus(); });
+    dialog.addEventListener('keydown', event => {
+      if (event.key !== 'Tab' || !dialog.open || event.ctrlKey || event.altKey || event.metaKey) return;
+      // Native dialog traversal differs across engines. Re-read after preview/retry
+      // changes so hidden actions and stale table regions cannot receive focus.
+      const controls = [...dialog.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+        .filter(control => !control.disabled && control.tabIndex >= 0
+          && control.getClientRects().length
+          && control.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false);
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (!first) { event.preventDefault(); title.focus(); return; }
+      if (!controls.includes(document.activeElement)
+          || (event.shiftKey && document.activeElement === first)
+          || (!event.shiftKey && document.activeElement === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    });
     const reload = async () => {
       const ticket = ++version;
       preview = null;

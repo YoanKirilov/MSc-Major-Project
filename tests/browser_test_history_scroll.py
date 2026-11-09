@@ -279,7 +279,7 @@ def test_complete_initial_page_has_no_gesture_requirement(history_browser, total
 
     page, base, calls, controls = history_browser
     controls["report_count"] = total
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page, min(total, 24))
     assert len(calls) == 1 and calls[0]["limit"] == ["24"]
     expect(page.locator("#history-pagination")).to_be_visible() if total > 24 else expect(
@@ -294,7 +294,7 @@ def test_end_scrollbar_jump_find_and_resize_never_leave_unrendered_rows(history_
     from playwright.sync_api import expect
 
     page, base, calls, _ = history_browser
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     page.locator("#history-status").focus()
     page.keyboard.press("End")
@@ -328,7 +328,7 @@ def test_observer_failure_only_removes_optional_animation(history_browser, obser
         if observer == "absent"
         else "window.IntersectionObserver = class {constructor(){throw Error('unavailable')}}"
     )
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     assert (
         page.locator(
@@ -348,7 +348,7 @@ def test_initial_failure_stops_and_retry_is_explicit(history_browser):
 
     page, base, calls, controls = history_browser
     controls["fail_offset"] = 0
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     expect(page.locator("#history-retry")).to_be_visible()
     page.keyboard.press("End")
     page.wait_for_timeout(200)
@@ -363,7 +363,7 @@ def test_page_failure_preserves_complete_old_page_and_submitted_filters(history_
     from playwright.sync_api import expect
 
     page, base, calls, controls = history_browser
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     controls["fail_offset"] = 24
     page.locator('#history-pagination [aria-label="Page 2"]').click()
@@ -381,7 +381,7 @@ def test_filter_no_matches_empty_and_unreadable_are_distinct(history_browser):
     from playwright.sync_api import expect
 
     page, base, _, controls = history_browser
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     page.locator("#history-query").fill("no-such-report")
     page.get_by_role("button", name="Search reports", exact=True).click()
@@ -400,7 +400,7 @@ def test_loading_blocks_duplicate_page_requests_and_selection(history_browser):
 
     page, base, calls, controls = history_browser
     controls["hold_offset"] = 0
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     expect(page.locator("#history-scroll-stage")).to_have_attribute("data-phase", "loading")
     expect(page.locator("#history-select-all")).to_be_disabled()
     page.keyboard.press("End")
@@ -418,7 +418,7 @@ def test_profile_colours_hover_and_complete_page_work_on_phone(history_browser):
 
     page, base, calls, _ = history_browser
     page.set_viewport_size({"width": 320, "height": 844})
-    page.goto(base + "/history")
+    page.goto(base + "/history", wait_until="domcontentloaded")
     wait_for_page(page)
     assert not page.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
     links = page.locator("#history-list a")
