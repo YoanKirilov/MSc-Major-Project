@@ -138,6 +138,8 @@ class OllamaExplanationProvider:
                         raise ValueError("Model preload was not confirmed")
 
     async def _generate(self, findings: list[dict[str, object]]) -> GeneratedExplanationBatch:
+        # Give the model source-bound wording choices and a matching output schema, so its role
+        # is to select reviewed text rather than invent an assessment.
         prompt = (
             "Your reader has no computing knowledge. Help them understand what was found, "
             "why it matters, what to check first, and what remains unknown. "
@@ -197,6 +199,8 @@ class OllamaExplanationProvider:
 
 def build_safe_findings(document: ScanDocument) -> list[dict[str, object]]:
     """Create an allow-listed payload without network identifiers or raw scanner output."""
+    # Send only the fields needed to select reviewed wording, leaving addresses, hostnames and
+    # raw scanner output out of the model payload.
     return [
         {
             "finding_id": finding.finding_id,
@@ -251,6 +255,8 @@ class ExplanationService:
         return await health_check()
 
     async def explain_scan(self, scan_id: str) -> ScanDocument:
+        # Reuse wording only when its input hash, provider, model and prompt version still
+        # match, so old text is not silently applied to changed findings.
         document = await self.store.load_scan(scan_id)
         settings = await self.store.load_settings()
         if not self.enabled:
@@ -468,6 +474,8 @@ class ExplanationService:
         choices: dict | None = None,
         previous: ExplanationRecord | None = None,
     ) -> ExplanationRecord:
+        # Validate each wording field separately and retain reviewed fallbacks, so one rejected
+        # sentence does not replace the underlying finding or its actions.
         ai_fields: list[str] = []
         rejected = False
         rejected_fields = {}

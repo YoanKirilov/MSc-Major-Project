@@ -20,6 +20,8 @@ BOUNDS = {
 
 
 def _number(value):
+    # Normalise supported dotted numeric versions to equal-length tuples, so trailing zeros
+    # compare consistently without guessing suffix meanings.
     if not isinstance(value, str) or not re.fullmatch(
         r"(?:0|[1-9][0-9]{0,8})(?:\.(?:0|[1-9][0-9]{0,8})){1,5}", value
     ):
@@ -62,6 +64,8 @@ def _within(match, observed):
 
 
 def assess_versions(cve, query):
+    # Leave unsupported or complex applicability conditions uncertain. A possible version match
+    # is research context, not confirmation of a vulnerability on this device.
     canonical = application_cpe(query)
     version = canonical.split(":")[5] if canonical else None
     result = CveVersionAssessment(recorded_version=version)

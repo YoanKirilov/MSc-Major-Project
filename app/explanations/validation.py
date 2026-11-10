@@ -13,6 +13,8 @@ def validated_line(
     rule_id: str,
     reviewed_choices: list[str] | None = None,
 ) -> tuple[str, bool]:
+    # Accept changes only from the reviewed alternatives for this source sentence. The later
+    # pattern checks explain rejection reasons; they do not prove a new paraphrase is equivalent.
     if candidate is None or candidate.strip().casefold() == original.strip().casefold():
         return original, False
     # Exact source-bound alternatives are the acceptance boundary. Regex checks

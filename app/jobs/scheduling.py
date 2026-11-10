@@ -15,6 +15,8 @@ class QueueCancelled(Exception):
 
 @asynccontextmanager
 async def capacity_slot(capacity, *, timeout_s=3600, cancel_event=None):
+    # Limit waiting for shared capacity separately from active execution, and return any
+    # acquired slot even if the waiting task is cancelled.
     deadline = monotonic() + timeout_s
     acquired = False
     try:
@@ -47,6 +49,8 @@ class ExecutionBudget:
 
     @asynccontextmanager
     async def run(self):
+        # Charge elapsed time while this job has active workers, so overlapping workers do not
+        # multiply the wall time charged to its budget.
         now = monotonic()
         if self.active:
             self.remaining -= now - self.started

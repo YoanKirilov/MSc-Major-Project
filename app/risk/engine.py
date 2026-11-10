@@ -55,6 +55,8 @@ def _finding(device, service, matched, rule, evidence):
 
 
 def evaluate_device(device, services, catalogue=None, *, profile=None):
+    # Derive findings from recorded service evidence and fixed rules, keeping severity and
+    # approved actions independent of AI wording.
     catalogue = catalogue or RULE_CATALOGUE
     results = []
     for service in services:
@@ -67,6 +69,8 @@ def evaluate_device(device, services, catalogue=None, *, profile=None):
             continue
         if service.nmap_confidence is not None and service.nmap_confidence < 7:
             continue
+        # Check the tunnel before applying a plain-protocol rule, so an encrypted HTTP, FTP or
+        # Telnet observation is not labelled as unencrypted.
         if service.tunnel == "ssl":
             if name in {"telnet", "ftp", "http"}:
                 continue

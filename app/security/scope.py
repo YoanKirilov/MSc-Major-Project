@@ -29,6 +29,8 @@ def _eligible_hosts(network: ipaddress.IPv4Network) -> tuple[str, ...]:
 
 
 def validate_target(request: dict, settings: dict) -> ValidatedTarget:
+    # Restrict targets to the configured private IPv4 range and check discovery size separately,
+    # so permission cannot be expanded by a request.
     if request.get("authorised") is not True:
         raise ValueError("authorisation is required")
     if settings.get("profile_id", PROFILE_ID) != PROFILE_ID:

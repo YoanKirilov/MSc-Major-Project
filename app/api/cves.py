@@ -20,6 +20,8 @@ router = APIRouter(prefix="/api")
 async def lookup_cves(
     request: Request, scan_id: str, service_id: str, body: CveLookupRequest | None = None
 ):
+    # Research the selected saved software observation without running another device scan, and
+    # save the references separately from assessed findings.
     require_session(request, csrf=True)
     operation_id = str(body.operation_id) if body and body.operation_id else None
     document = await live_document(request, scan_id)

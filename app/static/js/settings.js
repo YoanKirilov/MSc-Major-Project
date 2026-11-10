@@ -44,6 +44,8 @@ function scannerValues() {
     mdns_enabled: mdnsEnabled.checked, ai_enabled: true };
 }
 function trackChanges() {
+  // Track unsaved scanner settings against the last confirmed save, while display preferences
+  // keep their separate instant-save behaviour.
   if (loading || revision === null) return;
   dirty = Boolean(baseline) && baseline !== JSON.stringify(scannerValues());
   document.querySelector('#discard-settings').hidden = !dirty;
@@ -129,6 +131,8 @@ document.querySelector('#check-ai').addEventListener('click', async (event) => {
 });
 
 async function loadSettings() {
+  // Ignore replies from an older load generation, so a delayed request cannot replace a newer
+  // settings view.
   const current = ++generation;
   loading = true;
   syncSettingsControls();
@@ -226,6 +230,8 @@ form.addEventListener('submit', async (event) => {
     const message = networkError(allowedNetwork.value.trim());
     if (message) { showError(message, { field: 'allowed-network' }); return; }
   }
+  // Send the loaded revision with this patch, so the backend can reject a stale form instead of
+  // overwriting newer settings.
   const submitted = scannerValues();
   const payload = { expected_revision: revision, ...submitted };
 

@@ -103,6 +103,8 @@ def _script_results(element) -> list[dict[str, str | bool]]:
 
 
 def _require_completed(root):
+    # Check the XML completion record before using its observations, so truncated or
+    # unsuccessful output is not treated as a finished check.
     if root.tag != "nmaprun":
         raise ValueError("unexpected XML root")
     runstats = root.find("runstats")
@@ -114,6 +116,8 @@ def _require_completed(root):
 
 
 def parse_discovery_details(xml_bytes: bytes, candidates: tuple[str, ...]) -> dict[str, dict]:
+    # Accept discovery replies only for the authorised candidates, so unexpected addresses do
+    # not enter the later service checks.
     try:
         root = ElementTree.fromstring(xml_bytes)
     except Exception as exc:
@@ -146,6 +150,8 @@ def parse_host(
     profile_udp_ports: Collection[int] = UDP_PORTS,
     fill_unknown: bool = True,
 ) -> tuple[Device, list[Service]]:
+    # Verify the expected host before constructing service records, so evidence from another
+    # address cannot be attached to this device.
     try:
         root = ElementTree.fromstring(xml_bytes)
     except Exception as exc:
@@ -171,6 +177,8 @@ def parse_host(
     if status is not None and status.get("state") == "down":
         raise HostUnreachable("host not reachable")
 
+    # Derive IDs within this scan, so services and findings stay linked without treating a
+    # reused IP address as a permanent device identity.
     device_id = str(uuid5(uuid5(NAMESPACE_URL, scan_id), f"device:{expected_ip}"))
     hostnames = host.find("hostnames/hostname")
     mac_address = host.find("address[@addrtype='mac']")
@@ -292,6 +300,8 @@ def parse_host(
                     state=state,
                     state_reason=reason,
                 )
+    # Represent missing requested slots as unknown when full slot coverage is requested, rather
+    # than inventing a checked or closed result.
     if fill_unknown:
         services = [
             parsed.get((protocol, port))

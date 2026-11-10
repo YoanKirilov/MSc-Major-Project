@@ -153,6 +153,8 @@ def restore_previous_name(device, matches, created_at):
 
 
 def compare_history(current, previous):
+    # Require a usable identity match and compatible completed checks before comparing services,
+    # so an address match alone cannot become a claimed device change.
     now = observation_time(current.created_at)
     previous = sorted(
         [

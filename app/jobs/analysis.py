@@ -12,6 +12,8 @@ logger = logging.getLogger(__name__)
 async def execute_analysis(
     *, scan_id, service, capacity, checkpoint, finish, queue_timeout_s, timeout_s
 ):
+    # Wait for the separate analysis slot before starting the AI time limit, so model
+    # preparation can run without holding scanner capacity.
     try:
         await checkpoint(
             scan_id,

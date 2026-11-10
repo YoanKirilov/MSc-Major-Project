@@ -99,6 +99,8 @@ const starts = createStartState(initialStart);
 const ownsStart = starts.owns;
 
 function rememberStart(id) {
+  // Keep the start receipt in this tab so refresh can recover the original attempt without
+  // treating stored state as permission for a new scan.
   if (starts.select(id)) startRecover.disabled = false;
   try {
     if (id) window.sessionStorage.setItem(pendingStartKey, id);
@@ -132,6 +134,8 @@ function showStartUncertain(message) {
 }
 
 async function recoverStart() {
+  // Read the original operation receipt and reconnect to its scan ID, so checking an uncertain
+  // start does not submit a replacement.
   const read = starts.beginRead();
   if (!read) return;
   const { operation, generation } = read;
@@ -480,6 +484,8 @@ function updateProgress(scan) {
 }
 
 async function pollScan(scanId, epoch = pollEpoch) {
+  // Check which scan and polling generation still own the page, so late replies cannot update a
+  // different selected job.
   const current = () => !pageSuspended && epoch === pollEpoch && activeScanId === scanId;
   if (!current()) return;
   try {

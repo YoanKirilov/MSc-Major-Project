@@ -106,6 +106,8 @@ class AnnotationStore:
             return recovered
 
     def _update(self, scan_id, *, title=None, refresh=None, cve=None, action_check=None):
+        # Store personal edits separately from scan evidence; a checked action records the
+        # user's review choice rather than proof that a device was repaired.
         with self.store._scan_lock(scan_id):
             document = self.store._load_scan(scan_id)
             saved = self._load_locked(scan_id)

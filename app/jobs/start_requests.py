@@ -51,6 +51,8 @@ class StartRequests:
         return StartJournal.model_validate(self.store._read_json(self.path))
 
     def _transaction(self, operation, *, create=None, state=None, error_status=None):
+        # Keep receipt changes under a file lock and write the journal atomically, so concurrent
+        # start requests share one persisted decision.
         if self.lock_path.is_symlink():
             raise ValueError("Unsafe scan-start lock")
         with FileLock(str(self.lock_path), timeout=2):
@@ -131,6 +133,8 @@ class StartRequests:
         }
 
     async def submit(self, body, create, validate_recovery, *, retry_of=None):
+        # Bind an operation ID to the submitted settings and reuse its receipt, so a lost HTTP
+        # reply does not cause another scan to be admitted.
         operation = str(body.operation_id)
         payload = body.model_dump(mode="json", exclude={"operation_id"})
         if retry_of is not None:

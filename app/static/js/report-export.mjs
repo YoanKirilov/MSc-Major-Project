@@ -3,11 +3,15 @@
 const statusLabels = { to_check: 'To check', checked: 'Checked by you', need_help: 'Need help', unavailable: 'Review status unavailable' };
 
 export function sharePath(scanId, { includeIdentifiers = false, includeNotes = false } = {}) {
+  // Request the private sharing projection by default, adding identifiers or personal notes
+  // only when the user explicitly chooses them.
   const options = new URLSearchParams({ include_identifiers: String(includeIdentifiers === true), include_notes: String(includeNotes === true) });
   return `/api/live-scans/${encodeURIComponent(scanId)}/share?${options}`;
 }
 
 export function csvCell(value) {
+  // Guard formula-like cell content before quoting it, because CSV quotation alone does not
+  // stop spreadsheet formula interpretation.
   let text = value == null ? '' : String(value);
   // Quoting CSV is insufficient: spreadsheet programs still execute formulas.
   if (/^[\s\u0000-\u001f\u007f]*[=+@-]/u.test(text) || /^[\t\r\n]/u.test(text)) text = `'${text}`;

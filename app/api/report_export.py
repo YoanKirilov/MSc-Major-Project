@@ -217,6 +217,8 @@ def build_share_report(
     names_available=True,
 ):
     """Allowlist fields; never export raw XML, scripts, banners, CPEs or provider payloads."""
+    # Build sharing output from an explicit field selection, with identifiers and notes excluded
+    # by default, instead of exporting the live report or its raw evidence.
     annotations = annotations or ReportAnnotations()
     names = names or {}
     redact = _redactor(document, names, annotations, include_identifiers)

@@ -161,6 +161,8 @@ class NvdClient:
         return json.loads(body)
 
     async def lookup(self, service) -> CveLookup:
+        # Require a supported software fingerprint before querying NVD, and keep an unavailable
+        # lookup distinct from a completed search with no matches.
         query = service_cpe(service)
         product = service_product_cpe(service)
         common = {

@@ -55,6 +55,8 @@ def _deep_port_selection() -> str:
 
 
 def discovery_command(nmap_path: str, cidr: str, interface: str | None = None) -> list[str]:
+    # Keep discovery separate from service probing, so finding an address does not imply that
+    # its services have already been checked.
     command = [nmap_path, "-sn", "-n"]
     if interface:
         command.extend(["-e", interface])
@@ -67,6 +69,8 @@ def host_command(
     profile: str = LIGHT_PROFILE,
     interface: str | None = None,
 ) -> list[str]:
+    # Build an argument list with explicit profile limits, so the selected ports, scripts and
+    # probe timeouts remain traceable for each host.
     interface_args = ["-e", interface] if interface else []
     if profile == DEEP_PROFILE:
         return [

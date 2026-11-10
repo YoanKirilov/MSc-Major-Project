@@ -62,6 +62,8 @@ class SessionManager:
         return secrets.compare_digest(token, expected)
 
     def validate_request_boundary(self, request: Request, require_csrf: bool = False) -> None:
+        # Check the local host, origin and request format because a loopback server still needs
+        # to reject unwanted browser requests.
         port = request.app.state.config.port
         allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
         if request.headers.get("host") not in allowed_hosts:
@@ -82,6 +84,8 @@ class SessionManager:
                 raise HTTPException(status_code=403, detail="CSRF validation failed")
 
     def authenticate(self, request: Request, require_csrf: bool = False) -> None:
+        # Require both a valid request boundary and an active session; the CSRF check is also
+        # applied when the caller requests it.
         self.validate_request_boundary(request, require_csrf=require_csrf)
         if not self.validate_session(request):
             raise HTTPException(status_code=401, detail="Session required")
