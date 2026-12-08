@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from filelock import FileLock, Timeout
 
@@ -204,6 +204,12 @@ def create_app(*, session_manager: SessionManager | None = None) -> FastAPI:
                     "saved report is still available."
                 )
             },
+        )
+
+    @app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
+    async def favicon():
+        return FileResponse(
+            app_root / "static" / "favicon.ico", media_type="image/vnd.microsoft.icon"
         )
 
     @app.get("/")
