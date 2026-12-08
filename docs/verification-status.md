@@ -39,7 +39,7 @@ live network/release acceptance result.
 
 ## Other 29 October source changes: acceptance incomplete
 
-The [29 October implementation](literature-alignment-implementation-20261029.md)
+The [29 October implementation](archive/records/literature-alignment-implementation-20261029.md)
 corrects attempt counting, separates Windows monitoring/full binding, normalises
 text line endings in build identities, simplifies recovery and prepares evaluation tools.
 

@@ -1,50 +1,58 @@
-# Documentation guide
+# NetGuard documentation
 
-Updated 29 October 2026. Read the current guides below; dated development records
-are preserved in the archive and are not current operating instructions.
+Choose a route below. Navigation was organised on 8 December 2026; dated source,
+test and research records retain their original scope.
 
-## Recommended reading order
+## Run and understand the product
 
-1. [System workflow](system-workflow.md): start a scan, collect evidence, apply rules,
-   prepare wording and present a report. Best starting point for explaining the project.
-2. [Current architecture](architecture-current.md): components, concurrency and data ownership.
-3. [Design decisions](decisions.md): reasons for the main engineering choices.
-4. [Implementation status](implementation-status.md): delivered, unfinished and deferred work.
-5. [Verification status](verification-status.md): which checks actually ran and their limits.
-6. [Quality plan](quality-plan.md) and [traceability](quality-traceability.md): development
-   controls and the connection between requirements, code and evidence.
-7. [Evaluation](evaluation.md): what remains to establish technical accuracy and usability.
-
-## Practical guides
-
-| Need | Guide |
+| I want to… | Read |
 | --- | --- |
-| Install/start/use NetGuard | [Project README](../README.md) |
-| Run regression tests | [Testing](testing.md) |
-| Package/security/release gates | [Release checks](release-checks.md) |
-| Prepare comparable reading views and lab checks | [Controlled evaluation](controlled-evaluation.md) |
-| Conduct/scoring reader sessions | [Reader-session protocol](evaluation-session.md) |
-| Understand CVE matching and its limits | [CVE references](cve-references.md) |
-| Understand authenticated endpoints | [Core API reference](api-reference.md) |
-| Save, retain, recover or migrate JSON | [Storage lifecycle](storage-lifecycle.md) |
-| Export/restore private backups | [Storage backups](storage-backups.md) |
-| Understand UI/accessibility contracts | [UI components](ui-components.md) |
-| Understand workspace/environments | [Workspace](workspace.md) |
-| Review the active implementation brief | [29 October plan](literature-alignment-implementation-20261029.md) |
-| Explore optional Pi-hole later | [Deferred proposal](pihole-setup.md) |
+| Install and start the app | [Getting started](getting-started.md) |
+| Follow a scan into a readable report | [System workflow](system-workflow.md) |
+| Understand components and resource sharing | [Architecture](architecture-current.md) |
+| Find the code for a feature | [Application source guide](../app/README.md) |
+| Understand the main trade-offs | [Design decisions](decisions.md) |
+| Find a folder or distinguish code from evidence | [Repository map](repository-layout.md) |
 
-## Evaluation templates
+## Use the reference guides
 
-- [Lab expectations](lab-expectations-template.json): replace the example and record independent ground truth.
-- [Tool comparison](tool-comparison-template.csv): empty, not measured competitor outcomes.
-- [Reader results](evaluation-results-template.csv) and [inclusive UI tasks](evaluation-ui-tasks-template.csv).
-- The preparation script creates a separate header-only result sheet beside each reading kit.
+| Subject | Guide |
+| --- | --- |
+| Authenticated endpoints | [API reference](api-reference.md) |
+| Report storage, retention and recovery | [Storage lifecycle](storage-lifecycle.md) |
+| Private backup and restoration | [Storage backups](storage-backups.md) |
+| Optional CVE research and matching limits | [CVE references](cve-references.md) |
+| Interface and accessibility contracts | [UI components](ui-components.md) |
 
-## Historical evidence
+## Develop and verify
 
-The [archive index](archive/README.md) lists every archived record and guide snapshot.
-The older [architecture entry point](architecture.md) remains available for existing bookmarks.
-Old plans may describe rejected or already completed ideas. Old passes apply to their
-recorded source/environment; they do not validate subsequent edits. Preserve failures
-as well as successes. Use verification status to distinguish implementation,
-automated checks, actual scans, participant research and release approval.
+| Subject | Guide |
+| --- | --- |
+| Find and run the test suites | [Tests](../tests/README.md) and [testing commands](testing.md) |
+| Find a maintenance/check script | [Scripts](../scripts/README.md) |
+| Package, dependency and security gates | [Release checks](release-checks.md) |
+| Development environments and handoff | [Workspace](workspace.md) |
+| Quality controls | [Quality plan](quality-plan.md) and [traceability](quality-traceability.md) |
+| Recorded delivery and verification state | [Implementation](implementation-status.md) and [verification](verification-status.md) |
+| CI and contributing | [GitHub workflow guide](../.github/README.md) and [contribution guide](../.github/CONTRIBUTING.md) |
+
+## Evaluate the project
+
+- [Evaluation overview](evaluation.md): technical coverage, interpretation and remaining evidence.
+- [Controlled evaluation](controlled-evaluation.md): separate raw, fixed and validated AI conditions.
+- [Reader-session protocol](evaluation-session.md): consent, tasks and scoring.
+- [Evaluation templates](evaluation/templates/README.md): lab expectations and empty result sheets.
+- [Local model comparison](model-comparison-20261103.md): the recorded workload, timings and limits.
+
+Prepared views and passing automated checks are different from reader results.
+Keep actual observations, synthetic fixtures and documentation comparisons clearly identified.
+
+## Historical material
+
+The [archive index](archive/README.md) separates dated development records from
+superseded guide snapshots. The [29 October implementation brief](archive/records/literature-alignment-implementation-20261029.md)
+is retained there with its original acceptance state.
+
+The older [architecture entry point](architecture.md) remains available for existing
+bookmarks. Historical plans, test totals and runtime statements apply to their
+recorded version; moving a file does not change its evidence.

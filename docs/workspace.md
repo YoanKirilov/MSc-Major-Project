@@ -11,6 +11,9 @@ describe the current project. Earlier cleanup records are preserved in
 - `scripts/`: repeatable checks, packaging, security and evaluation preparation.
 - `docs/`: current guides/templates; `docs/archive/records/` contains dated records,
   and `docs/archive/snapshots/` preserves superseded long-form guide versions.
+- `docs/evaluation/templates/`: the empty evaluation forms and example lab expectations.
+- Local `testing/`, `others/` and `GENERATED-CONTENT.html`: generated dissertation
+  material, excluded by the shared `.gitignore`; separate from runnable `tests/`.
 - `.venv`: normal runtime; `.venv-quality`: development/browser checks;
   `.venv-quality-security`: isolated audit tools. Other existing environments may
   be retained evidence; they are not automatically deleted.
@@ -44,6 +47,10 @@ ask the user to start the VS Code task. Never stop another listener or active jo
 The task terminal contains the private session link; do not publish it.
 
 ## Cleanup
+
+The [repository map](repository-layout.md) records the 8 December documentation
+organisation. Application, script and dependency entry points retain their existing
+locations. Generated evidence and environments are retained locally.
 
 The existing helper provides a narrow preview:
 

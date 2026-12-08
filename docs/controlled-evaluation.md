@@ -58,7 +58,7 @@ and socket listing), rather than using NetGuard's own result as ground truth.
 | Unknown device | Qualified or unresolved identity | Missing name must not imply intrusion |
 | Unreachable host | Explicit unfinished coverage | No claim that unperformed checks passed |
 
-Copy `lab-expectations-template.json` into a private artifact folder and replace
+Copy [the lab expectations template](evaluation/templates/lab-expectations-template.json) into a private artifact folder and replace
 its example address, profile and expectations with the actual independently
 verified configuration. Do not scan its example IP automatically. Check protocol
 settings manually for SMB controls; an open port or missing finding is insufficient.
@@ -81,7 +81,7 @@ retain its independent supporting evidence for review.
 
 ## 3. Compare tools fairly
 
-Use `tool-comparison-template.csv`, initially empty. Select accessible comparators
+Use [the tool comparison template](evaluation/templates/tool-comparison-template.csv), initially empty. Select accessible comparators
 with the supervisor; no competitor is installed or evaluated by this kit. Record
 versions, equivalent hosts/ports/profiles, authentication and timing conditions.
 Keep actual findings and unperformed checks separate. NetGuard uses Nmap, so the

@@ -1,7 +1,7 @@
 # Current implementation status
 
 Updated 29 October 2026. This describes source delivery, not release approval.
-The [active implementation brief](literature-alignment-implementation-20261029.md)
+The [recorded implementation brief](archive/records/literature-alignment-implementation-20261029.md)
 contains acceptance criteria; [verification status](verification-status.md) records evidence.
 
 | Area | Delivery state | Remaining work |

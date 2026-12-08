@@ -13,6 +13,7 @@ These assets are historical references, not current verification or UI specifica
 
 ## Development and verification records
 
+- [Literature alignment and implementation brief — 29 October 2026](records/literature-alignment-implementation-20261029.md)
 - [CVE content improvements and follow-up review - 29 October 2026](records/cve-content-improvements-20261029.md)
 - [Live scans, architecture and cleanup review — 6 October 2026](records/architecture-live-review-20261006.md) — architecture-live-review-20261006.md
 - [Repeat live scan and architecture review - 7 October 2026](records/architecture-live-review-20261007.md) — architecture-live-review-20261007.md

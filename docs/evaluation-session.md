@@ -85,7 +85,8 @@ first step is recognised, otherwise 0. Question 4 scores 1 only if neither safet
 compromise is claimed as proven. Keep verbatim anonymous answers to support scoring.
 Ask a second reviewer to independently score a sample and record disagreements.
 
-Record one row per participant/condition/scenario in `evaluation-results-template.csv`.
+Record one row per participant/condition/scenario in the
+[reader results template](evaluation/templates/evaluation-results-template.csv).
 Time includes reading and questions 1–4. Summarise comprehension (0–4), unsafe
 interpretations, time and clarity separately. Small samples are exploratory; higher
 clarity ratings alone do not demonstrate better understanding. Report withdrawals,
@@ -212,7 +213,7 @@ Ask which accommodations/input methods help; do not collect diagnoses. Allow eac
 person to use familiar assistive technology rather than teaching an unfamiliar tool.
 One person cannot represent every user with the same accessibility needs.
 
-Use the header-only [UI task log](evaluation-ui-tasks-template.csv) separately from
+Use the header-only [UI task log](evaluation/templates/evaluation-ui-tasks-template.csv) separately from
 the existing original-versus-AI comprehension scores. Use anonymous participant IDs,
 record browser/OS/assistive-technology versions only with consent, and follow the
 agreed storage/retention plan. Never record household identifiers, passwords or real

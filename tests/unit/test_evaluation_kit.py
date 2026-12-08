@@ -109,5 +109,6 @@ def test_recorded_synthetic_evidence_is_not_claimed_as_real_ai():
 def test_template_contains_no_test_outcomes():
     from pathlib import Path
 
-    expected = json.loads(Path("docs/lab-expectations-template.json").read_text())
+    template = Path("docs/evaluation/templates/lab-expectations-template.json")
+    expected = json.loads(template.read_text())
     assert expected["ground_truth_evidence"].startswith("TEMPLATE")
