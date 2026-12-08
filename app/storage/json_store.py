@@ -360,7 +360,9 @@ class JsonStore:
     ) -> ScanDocument:
         return await asyncio.to_thread(self._update_scan, scan_id, mutate, expected_revision)
 
-    def _list_scans(self, *, source: str | None, offset: int, limit: int) -> dict[str, Any]:
+    def _list_scans(
+        self, *, source: str | None, offset: int, limit: int, before: str | None = None
+    ) -> dict[str, Any]:
         scans_dir = self.data_root / "scans"
         if not scans_dir.exists():
             return {"items": [], "total": 0, "offset": offset, "limit": limit}
@@ -419,6 +421,16 @@ class JsonStore:
             )
 
         items.sort(key=chronology, reverse=True)
+        if before is not None:
+            cutoff = observation_time(before)
+            if cutoff is None:
+                raise ValueError("History cutoff must include a valid timezone")
+            items = [
+                item
+                for item in items
+                if (observed := observation_time(item["created_at"])) is not None
+                and observed < cutoff
+            ]
         return {
             "items": items[offset : offset + limit],
             "total": len(items),
@@ -426,12 +438,15 @@ class JsonStore:
             "limit": limit,
         }
 
-    async def list_scans(self, *, source: str | None, offset: int, limit: int) -> dict[str, Any]:
+    async def list_scans(
+        self, *, source: str | None, offset: int, limit: int, before: str | None = None
+    ) -> dict[str, Any]:
         return await asyncio.to_thread(
             self._list_scans,
             source=source,
             offset=offset,
             limit=limit,
+            before=before,
         )
 
     def _list_incomplete_scan_ids(self) -> list[str]:

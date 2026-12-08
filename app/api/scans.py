@@ -36,6 +36,7 @@ from app.scanner.mdns import mdns_available
 from app.schemas.api import RefreshGuidanceRequest, ScanCreateRequest
 from app.schemas.scan import ScanDocument
 from app.security.scope import validate_target
+from app.storage.comparisons import saved_comparison_view
 from app.storage.nicknames import NicknameStore, NicknameUpdate
 
 router = APIRouter(prefix="/api")
@@ -363,6 +364,10 @@ async def get_live_scan(request: Request, scan_id: str):
     if document.source != "live":
         raise HTTPException(status_code=404, detail="Live scan result not found")
     payload = document.model_dump(mode="json")
+    comparisons = await saved_comparison_view(request.app.state.store, document)
+    for device in payload["devices"]:
+        if device["device_id"] in comparisons:
+            device["comparison"] = comparisons[device["device_id"]].model_dump(mode="json")
     payload["retryable_hosts"] = document.retryable_hosts
     # Presentation is editorial and never saved over scan facts.
     for service, presented in zip(document.services, payload["services"], strict=True):

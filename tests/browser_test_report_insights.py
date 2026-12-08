@@ -58,3 +58,38 @@ def test_export_preview_is_redacted_and_print_does_not_include_underlying_report
     assert page.locator(".page-shell").evaluate("node => getComputedStyle(node).display") == "none"
     assert dialog.evaluate("node => getComputedStyle(node).display") != "none"
     page.emulate_media(media="screen")
+
+
+def test_legacy_report_loads_comparisons_and_links_to_the_actual_earlier_report(ui):
+    from pathlib import Path
+
+    from app.storage.json_store import JsonStore
+    from playwright.sync_api import expect
+    from tests.fixtures.browser import wait_for_report_ready
+    from tests.unit.test_structured_comparisons import report
+
+    page, base, _reports = ui
+    store = JsonStore(Path(os.environ["APP_DATA_DIR"]))
+    previous, current = report(13, [80]), report(14, [443])
+    for document in (previous, current):
+        store._create_scan(document)
+    originals = {
+        store._scan_dir(document.scan_id) / "scan.json": (
+            store._scan_dir(document.scan_id) / "scan.json"
+        ).read_bytes()
+        for document in (previous, current)
+    }
+    page.goto(f"{base}/scans/{current.scan_id}", wait_until="domcontentloaded")
+    wait_for_report_ready(page)
+    expect(page.locator("#changes-overview")).to_contain_text("We compared 1 device")
+    page.get_by_text("View comparison dates and differences", exact=True).click()
+    changes = page.locator("#changes-list")
+    expect(changes).to_contain_text("Earlier check:")
+    expect(changes).to_contain_text("TCP 443")
+    expect(changes).to_contain_text("TCP 80")
+    link = changes.get_by_role("link", name="Open the earlier report")
+    expect(link).to_have_attribute("href", f"/scans/{previous.scan_id}")
+    link.click()
+    wait_for_report_ready(page)
+    expect(page).to_have_url(f"{base}/scans/{previous.scan_id}")
+    assert {path: path.read_bytes() for path in originals} == originals
