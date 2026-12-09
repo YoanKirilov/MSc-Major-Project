@@ -49,6 +49,21 @@ node tests/report_export_ui.test.mjs
 On Linux, use the virtual environment's `bin/python` path. See the
 [testing guide](../docs/testing.md) for installation and selection options.
 
+## Desktop launcher checks
+
+[`unit/test_launcher.py`](unit/test_launcher.py) covers duplicate-open messages,
+credential-free coordination, startup/port configuration, backend ownership and
+launcher control behaviour. It is part of the offline Python suite. The installed
+package check also verifies the GUI entry point and launcher modules.
+
+```powershell
+.\.venv-quality\Scripts\python.exe -m pytest tests/unit/test_launcher.py
+```
+
+Native Windows startup, authenticated reopening and shutdown were also exercised
+locally on 9 December; see the [verification record](../docs/verification-status.md#desktop-launcher-9-december-2026).
+Unit/package checks do not substitute for native GUI verification or a home-user study.
+
 ## Live and research checks
 
 Local model, lab and participant work require their documented explicit opt-ins.

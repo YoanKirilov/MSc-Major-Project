@@ -21,6 +21,7 @@ recorded evidence and assessment rules stay in control.
 
 | Feature | What it provides |
 | --- | --- |
+| Desktop launcher | One-click everyday Windows startup, browser access and controlled shutdown |
 | Light assessment | Selected or discovered authorised devices; 12 TCP and three UDP ports |
 | Deep assessment | One selected device; all 65,535 TCP ports and 25 selected UDP ports |
 | Evidence-based review items | Fixed rules, explicit priority, supporting observations and assessment limits |
@@ -40,10 +41,14 @@ desktop shortcut. A small launcher starts the local backend and opens the browse
 keep it open or minimised while using the app. **Close NetGuard** stops the owned
 backend after confirmation. Opening the shortcut again reuses the same launcher.
 
-The [launcher guide](docs/launcher-help.html) covers first-time requirements and
-startup problems. This is an everyday launcher, not a self-contained installer.
+Closing the browser tab leaves NetGuard running. Starting the launcher opens the
+application; a scan still requires its usual target selection and permission confirmation.
 
-## Quick start
+The [desktop launcher guide](docs/getting-started.md#open-without-a-terminal) covers
+first-time requirements, controls and startup problems. Initial installation is
+still required on each computer.
+
+## First-time Windows setup
 
 Install **Python 3.11+**, **Nmap** with the required platform permissions, and
 **Ollama**. Windows also needs the appropriate Npcap installation. From this folder:
@@ -53,14 +58,17 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock -e .
 ollama pull llama3.2:3b
 .\.venv\Scripts\python.exe -m app doctor
-.\.venv\Scripts\python.exe -m app serve --port 8765
+.\scripts\create_desktop_shortcut.ps1
 ```
 
-Open the private session URL printed by the backend. The app binds to loopback and
-keeps the normal report store in the OS user-data directory.
+Then double-click **NetGuard AI** on the desktop or **Start NetGuard.cmd** in this
+folder. The launcher opens the private browser session automatically. The app binds
+to loopback and keeps the normal report store in the OS user-data directory.
 
-See [installation, Linux commands and configuration](docs/getting-started.md) for
-the complete setup. In VS Code, **NetGuard: Start backend** is the supplied task.
+The shortcut script is optional: the project-folder launcher works without it.
+See [installation, troubleshooting, Linux commands and configuration](docs/getting-started.md)
+for the complete setup and terminal alternative. In VS Code, **NetGuard: Start backend**
+remains the supplied task.
 
 ## Follow a result through the application
 

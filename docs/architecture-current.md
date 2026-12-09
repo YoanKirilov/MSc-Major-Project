@@ -1,13 +1,16 @@
 # Current architecture
 
-Updated 29 October 2026. Read [the workflow](system-workflow.md) for the user-to-report
-process and [verification status](verification-status.md) for measured outcomes.
+Desktop startup updated 9 December 2026; the network-verification discussion below
+retains its 29 October scope. Read [the workflow](system-workflow.md) for the
+user-to-report process and [verification status](verification-status.md) for measured outcomes.
 
 ## Component responsibilities
 
 | Area | Responsibility |
 | --- | --- |
+| `app/launcher.py`, `app/launcher_runtime.py`, `app/launcher_control.py` | Desktop controls, owned backend lifecycle and duplicate-open requests without session credentials |
 | `app/cli.py`, `app/main.py`, `app/config.py` | Start the loopback app, own its data folder, configure services |
+| `app/process_options.py` | Hide console windows for captured Windows helper processes |
 | `app/api/` | Authenticated/validated scan, report, settings, inventory and annotation boundaries |
 | `app/jobs/` | Admission, durable start receipts, probe queues, cancellation, analysis and saved transitions |
 | `app/scanner/` | Bounded Nmap commands/processes, parsing, fresh network observations and optional collectors |
@@ -17,6 +20,24 @@ process and [verification status](verification-status.md) for measured outcomes.
 | `app/storage/`, `app/schemas/` | Validated JSON, locks/revisions, recovery, projections and data contracts |
 | `app/templates/`, `app/static/` | Browser setup/progress/report/history/device/settings interfaces |
 | `scripts/`, `tests/` | Verification, package/security gates, isolated evaluation preparation and regressions |
+
+## Desktop startup
+
+On Windows, the shortcut and `Start NetGuard.cmd` use `pythonw.exe -m app.launcher`.
+Tk owns the desktop controls; a worker thread runs Uvicorn. The launcher reserves a
+loopback socket and passes the selected port through the same application configuration
+used for session/origin validation. It opens the bootstrap session only after server
+startup. The private URL stays in memory rather than duplicate-open files or access logs.
+
+A per-store launcher lock and bounded local open/acknowledgement messages return
+repeated launches to the original window. The backend's existing instance lock still
+protects the report store. A separately started backend is preserved; closing the
+desktop window only shuts down a backend that window owns. Normal shutdown stops
+active work and retains completed saved evidence.
+
+The launcher does not install components, start scans or change collection profiles.
+Its [operating guide](getting-started.md#open-without-a-terminal) distinguishes
+first-time setup from everyday startup.
 
 ## Ownership and concurrency
 

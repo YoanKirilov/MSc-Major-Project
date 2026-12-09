@@ -1,11 +1,13 @@
 # Current implementation status
 
-Updated 29 October 2026. This describes source delivery, not release approval.
-The [recorded implementation brief](archive/records/literature-alignment-implementation-20261029.md)
+Desktop-launcher update 9 December 2026. This describes source delivery, not release
+approval. Earlier implementation entries and outstanding acceptance work below
+retain their recorded 29 October scope. The [recorded implementation brief](archive/records/literature-alignment-implementation-20261029.md)
 contains acceptance criteria; [verification status](verification-status.md) records evidence.
 
 | Area | Delivery state | Remaining work |
 | --- | --- | --- |
+| Windows desktop launcher | Implemented 9 December; local startup, reopen, shutdown and installed-package checks passed | Initial installation remains separate; home-user evaluation and installer packaging |
 | Light/Deep collection, rules and saved evidence | Implemented | Representative controlled lab/IoT evaluation |
 | Parallel jobs, refresh recovery, revision-safe labels/notes | Implemented | Retain regressions and broader load measurements |
 | Local reviewed Ollama wording and CVE research | Implemented | Reader benefit/AI baseline comparison |
@@ -17,9 +19,20 @@ contains acceptance criteria; [verification status](verification-status.md) reco
 | Lab expectations/evidence checker and tool rubric | Implemented/prepared | Real independent configurations and measured comparisons |
 | Retention | Bounded files, preview, backup and recoverable deletion | Automatic expiry/secure erasure not implemented |
 
-## Pending acceptance
+## Desktop startup delivered 9 December 2026
 
-The implementation session was interrupted. A background offline gate finished,
+The shortcut and project-folder launcher remove the everyday terminal step. The
+launcher opens the authenticated browser session, reuses the existing launcher on
+repeat opens, and provides explicit shutdown. It preserves separately started
+backends and the existing report store. Setup still requires Python/Tcl/Tk, the
+application dependencies, Nmap/Npcap and the installed Ollama model for AI wording.
+No installer, automatic component download or measured home-user benefit is claimed.
+See [operating instructions](getting-started.md#open-without-a-terminal) and
+[revision-specific verification](verification-status.md#desktop-launcher-9-december-2026).
+
+## Earlier pending acceptance: 29 October scope
+
+The 29 October implementation session was interrupted. A background offline gate finished,
 but the complete final browser/package/live acceptance has not been completed.
 Do not equate prepared materials, generated model views or old scan passes with
 completed research. Actual reader responses, consent/recruitment, comparator outcomes

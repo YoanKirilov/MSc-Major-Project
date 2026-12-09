@@ -26,8 +26,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock -e .
 ollama pull llama3.2:3b
 .\.venv\Scripts\python.exe -m app doctor
-.\.venv\Scripts\python.exe -m app serve --port 8765
+.\scripts\create_desktop_shortcut.ps1
 ```
+
+Double-click **NetGuard AI** on the desktop. Creating the shortcut is optional;
+**Start NetGuard.cmd** in the project folder opens the same launcher. If local
+PowerShell policy prevents the shortcut script from running, use that project-folder
+launcher. No execution-policy change is required for daily startup.
 
 ## Install on Linux
 
@@ -46,26 +51,73 @@ or the scan permissions required by the chosen profile.
 
 ## Open without a terminal
 
-After initial setup, Windows users can double-click **Start NetGuard.cmd** in the
-project folder or use a desktop shortcut targeting `.venv/Scripts/pythonw.exe`
-with arguments `-m app.launcher` and the project folder as its working directory.
-The installed package also provides a `netguard` GUI entry point. Python with
-Tcl/Tk and the normal application dependencies must already be installed.
+After initial setup, double-click **NetGuard AI** on the Windows desktop or
+**Start NetGuard.cmd** in the project folder. The launcher starts the local backend,
+then opens its authenticated session in the default browser. Keep the small launcher
+window open or minimised while using NetGuard.
 
-Run `scripts/create_desktop_shortcut.ps1` once after setup to create the shortcut
-for the current Windows user. It does not change startup services or require admin
-permissions.
+| Control or action | Behaviour |
+| --- | --- |
+| **Open NetGuard** | Open the running app again, including after closing its browser tab |
+| **Setup help** | Open the local startup guide; installed packages without that guide use the project README |
+| **Try again** | Retry backend startup after correcting an error; shown when startup fails |
+| **Close NetGuard** or the window close button | Ask for confirmation when the launcher owns a running backend, then stop it; completed results remain saved |
+| Open the shortcut again | Return to the existing launcher and open its browser session |
+| Close only the browser tab | Leave the backend running; return through **Open NetGuard** |
 
-The launcher opens the authenticated browser session after startup, shows errors
-without a terminal, and owns the backend until **Close NetGuard** is confirmed.
-Repeated opens return to the same launcher through local control messages that
-contain no session credential. If a terminal-started backend already owns the
-store, it is preserved; finish its work and close it once before switching.
+Finish active checks before closing NetGuard. Confirmed shutdown stops work still
+running; it does not turn unfinished checks into completed results. If the launcher
+finds a backend started from a terminal or VS Code, it leaves that backend running
+and offers **Close launcher**. Use the existing browser session, finish its work and
+close the old backend once before switching to desktop startup.
 
-Starting the launcher never starts a scan, installs software or downloads a model.
-See the [plain-language launcher guide](launcher-help.html).
+Starting the launcher does not begin a scan. Select targets and confirm permission
+in the app as usual. The same configured report store, shared display settings and
+normal scope checks apply. Reopening the app does not create a new report.
+
+### Shortcut and package details
+
+`scripts/create_desktop_shortcut.ps1` creates the current user's shortcut after
+setup. It targets `.venv/Scripts/pythonw.exe`, uses `-m app.launcher` as arguments
+and sets the project folder as the working directory. It requires no administrator
+permission, startup service or change to Windows security settings. After moving
+the project, remove its old shortcut and run the helper from the new location.
+
+Python with Tcl/Tk and the normal application dependencies must already be installed.
+Installed packages also provide the `netguard` GUI entry point. For a diagnostic
+terminal launch, use `.\.venv\Scripts\python.exe -m app launch`; add `--no-browser`
+to wait for **Open NetGuard** instead of opening the browser automatically.
+
+The launcher listens on loopback. If its preferred port is occupied by another app,
+it can reserve an available loopback port and open the matching session. Use the
+launcher rather than assuming a fixed browser address. Duplicate-launch control
+messages contain no session credential; the launcher keeps its private session URL
+in memory. Local diagnostics rotate in `launcher.log` in the configured data folder
+(one 1 MiB log and one retained backup).
+
+### Startup troubleshooting
+
+| What happens | Next step |
+| --- | --- |
+| The setup guide opens instead of the launcher | Complete the project's `.venv` setup; check that the project folder has not moved |
+| The shortcut cannot find Python after moving the project | Remove the old project shortcut and recreate it using the helper in the new folder |
+| Setup is incomplete | Install the pinned application dependencies and Python's Tcl/Tk component |
+| The browser does not open | Check the default browser, then choose **Open NetGuard** again |
+| The data folder is busy or unavailable | Finish work in another instance using that store, close it normally and check that the folder is writable |
+| Nmap or AI is unavailable | Check Settings for component status; saved reports remain readable and fixed guidance remains available when AI preparation fails |
+
+For a source checkout, **Setup help** opens `docs/launcher-help.html`, which can also
+be opened directly in a browser. The launcher removes the daily terminal step;
+initial Python, application, Nmap/Npcap and Ollama/model setup is still separate.
+It does not install software, download models or change scan permissions.
 
 ## Open from a terminal
+
+For terminal startup on Windows, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m app serve --port 8765
+```
 
 Use the private session URL printed after startup. Keep its token out of shared
 screenshots, reports and commits. The backend binds to loopback. Custom ports use
@@ -83,7 +135,9 @@ The Live Server shortcut on `app/templates/dashboard.html` redirects to the back
 on port 8765. It does not run Python or start a scan by itself. The backend must
 already be running; custom ports require the printed session URL.
 
-After Python changes, finish active work, restart the backend task and reload its session.
+After Python changes, finish active work, close the launcher or backend task, then
+start it again and reopen its session. Refreshing a browser tab alone does not reload
+the Python application.
 
 ## First assessment
 

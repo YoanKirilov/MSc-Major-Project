@@ -15,7 +15,8 @@ MSc-Major-Project/
 ├── scripts/                 Verification, packaging and evaluation tools
 ├── docs/
 │   ├── README.md            Documentation routes by task
-│   ├── getting-started.md   Installation, startup and configuration
+│   ├── getting-started.md   Installation, desktop startup and configuration
+│   ├── launcher-help.html   Local browser-readable startup help
 │   ├── assets/              GitHub documentation artwork
 │   ├── evaluation/templates/ Empty forms and lab expectations
 │   ├── reference/           Dated reference assets
@@ -25,7 +26,8 @@ MSc-Major-Project/
 ├── deployment/             Deferred optional Pi-hole material
 ├── .github/                CI workflow and contribution guidance
 ├── .vscode/tasks.json      Supplied backend task
-├── pyproject.toml          Package, tool and test configuration
+├── Start NetGuard.cmd      Windows project-folder launcher after setup
+├── pyproject.toml          Package, GUI entry point, tool and test configuration
 ├── requirements*.lock      Pinned dependency environments
 └── .env.example            Configuration example, not automatically loaded
 ```

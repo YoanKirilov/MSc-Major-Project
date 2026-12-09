@@ -1,8 +1,36 @@
 # Current verification status
 
-Updated 3 November 2026. Implementation, automated verification, live observations,
-participant research and release approval are distinct. No complete release or
-reader-effectiveness claim is made.
+Updated 9 December 2026 for the desktop launcher. Implementation, automated
+verification, live observations, participant research and release approval are
+distinct. Earlier dated entries retain their own source and acceptance scope.
+No complete release or reader-effectiveness claim is made.
+
+## Desktop launcher: 9 December 2026
+
+Verified source: [`89a420d` (Add one-click desktop launcher for NetGuard)](https://github.com/YoanKirilov/MSc-Major-Project/commit/89a420de7ba868e37bc50ab7eed28a2bdb04096e).
+The change is on [PR #1](https://github.com/YoanKirilov/MSc-Major-Project/pull/1),
+separate from default-branch merge and release approval.
+
+| Evidence | Local outcome and boundary |
+| --- | --- |
+| Full offline gate | 1,096 Python passes, six skips and 188 opt-in deselections; 325 JavaScript tests passed; lint, formatting, syntax and whitespace checks passed |
+| Native Windows launcher | Real window/control review; startup and authenticated browser access; a second launcher process reused the first; isolated backend shutdown completed |
+| Installed wheel | Fresh pinned installation passed dependency consistency, GUI entry point/module assertions, seven pages, 36 static assets and synthetic report create/reopen/delete/Undo |
+| Security gates | Pinned dependency audits reported no known vulnerabilities; 17 low static findings, zero medium/high findings and zero potential secrets were retained in the results |
+| Existing store handover | The old idle terminal backend was replaced by the desktop launcher; hashes of all 68 existing `scan.json` records were unchanged |
+
+Tests of opening and closing used an isolated store; the normal-store handover did
+not start a scan. Session URLs and original private reports are not published.
+The final passing offline gate followed a corrected configuration-isolation defect;
+the earlier failed run remains in the local evidence. The security audit used
+isolated pinned environments, not an upgrade or audit of every pre-existing local
+environment. Raw logs and GUI checks are retained in the author's local
+`work/desktop-launcher-20261209/` evidence folder, outside public source.
+
+These results establish the checked software behaviour. They do not establish
+home-user comprehension, independent accessibility approval, a new live scan or a
+self-contained installer. Read [GitHub Actions](https://github.com/YoanKirilov/MSc-Major-Project/actions/workflows/checks.yml)
+for hosted outcomes; local passes are not a claim that every hosted matrix job passed.
 
 ## UI and UX polish 3 November 2026
 

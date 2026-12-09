@@ -1,13 +1,14 @@
 # NetGuard documentation
 
-Choose a route below. Navigation was organised on 8 December 2026; dated source,
-test and research records retain their original scope.
+Choose a route below. Desktop startup guidance was updated on 9 December 2026;
+dated source, test and research records retain their original scope.
 
 ## Run and understand the product
 
 | I want to… | Read |
 | --- | --- |
 | Install and start the app | [Getting started](getting-started.md) |
+| Open from the Windows desktop, close or troubleshoot startup | [Desktop launcher](getting-started.md#open-without-a-terminal) |
 | Follow a scan into a readable report | [System workflow](system-workflow.md) |
 | Understand components and resource sharing | [Architecture](architecture-current.md) |
 | Find the code for a feature | [Application source guide](../app/README.md) |
