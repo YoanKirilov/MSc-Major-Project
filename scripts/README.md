@@ -33,6 +33,7 @@ Artifacts normally belong in the ignored `.test-artifacts/` directory.
 | [`live_review.py`](live_review.py) | Opt-in real Light/Deep verification with authorised scope and an isolated store |
 | [`check_restore.py`](check_restore.py) | Restore drill using a copy of an explicitly selected report |
 | [`check_windows_disconnects.py`](check_windows_disconnects.py) | Loopback-only process/disconnection diagnostic |
+| [`create_desktop_shortcut.ps1`](create_desktop_shortcut.ps1) | Create the current user?s NetGuard desktop shortcut after initial setup |
 | [`clean_workspace.ps1`](clean_workspace.ps1) | Preview its narrow cleanup targets; `-Apply` is a separate action |
 
 The [evaluation guide](../docs/controlled-evaluation.md) and

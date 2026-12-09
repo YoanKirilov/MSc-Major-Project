@@ -8,7 +8,7 @@ Nmap observations and fixed priorities remain available independently of model w
 
 | Area | Responsibility | Useful entry points |
 | --- | --- | --- |
-| Entry points | CLI, startup and page routing | [`cli.py`](cli.py), [`main.py`](main.py), [`config.py`](config.py) |
+| Entry points | CLI, startup and page routing | [`launcher.py`](launcher.py), [`cli.py`](cli.py), [`main.py`](main.py), [`config.py`](config.py) |
 | API | Session-protected scans, settings, reports and device operations | [`api/scans.py`](api/scans.py), [`api/devices.py`](api/devices.py), [`api/report_export.py`](api/report_export.py) |
 | Jobs | Admission, bounded execution, progress and cancellation | [`jobs/supervisor.py`](jobs/supervisor.py), [`jobs/scheduling.py`](jobs/scheduling.py) |
 | Scanner | Nmap arguments, process control, parsing and qualified observations | [`scanner/commands.py`](scanner/commands.py), [`scanner/runner.py`](scanner/runner.py), [`scanner/parser.py`](scanner/parser.py) |

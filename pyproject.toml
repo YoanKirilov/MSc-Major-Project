@@ -34,6 +34,9 @@ dev = [
 [project.scripts]
 network-assessor = "app.cli:main"
 
+[project.gui-scripts]
+netguard = "app.launcher:main"
+
 [tool.setuptools]
 include-package-data = true
 

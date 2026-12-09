@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opening NetGuard AI</title>
+<style>
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.6; }
+body { margin: 0 auto; max-width: 46rem; padding: 2rem 1.25rem; }
+h1,h2 { line-height: 1.25; }
+a { color: #087d85; } a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+li { margin-bottom: .7rem; } code { overflow-wrap: anywhere; }
+@media (prefers-color-scheme: dark) { a { color: #69e2e5; } }
+</style>
+</head>
+<body>
+<h1>Opening NetGuard AI</h1>
+<p>After the computer has been set up, open <strong>NetGuard AI</strong> from its desktop shortcut, or double-click <strong>Start NetGuard.cmd</strong> in the project folder.</p>
+<ol>
+<li>A small launcher shows startup progress and opens the app in your default browser.</li>
+<li>Keep the launcher open or minimised while using NetGuard. Choose <strong>Open NetGuard</strong> to return to the app.</li>
+<li>Choose <strong>Close NetGuard</strong> when you are finished. Running checks stop; completed results stay saved.</li>
+</ol>
+<h2>If this is your first time</h2>
+<p>The launcher removes the everyday terminal step. This prototype still needs its initial Python environment and application dependencies, Nmap with the appropriate Windows packet-capture support, and an installed Ollama model for AI wording.</p>
+<p>Ask the person providing NetGuard to complete the <a href="getting-started.md">initial setup instructions</a>. The launcher does not install software, download models or change scan permissions automatically.</p>
+<h2>If NetGuard is already running</h2>
+<p>Opening the desktop shortcut again returns to the existing launcher and browser session. If NetGuard was started separately from a terminal or VS Code, use that existing browser window; finish active work and close the old backend once before switching to the desktop launcher.</p>
+<h2>If something will not start</h2>
+<ul>
+<li><strong>This guide opened instead of the launcher:</strong> the project’s <code>.venv</code> Python environment is missing, or the project folder moved. Complete initial setup and recreate the desktop shortcut if needed.</li>
+<li><strong>Setup is incomplete:</strong> ask the person providing the application to install its pinned dependencies and Python’s Tcl/Tk component.</li>
+<li><strong>Saved data is busy or unavailable:</strong> close another NetGuard instance using that same data folder, and check that the folder is writable.</li>
+<li><strong>Nmap or AI is unavailable:</strong> read the app’s Settings status. Saved reports remain available, and fixed guidance is retained when AI wording cannot be prepared.</li>
+</ul>
+<p>The launcher uses the configured local report store and normal permission checks. Starting the app does not begin a scan.</p>
+</body>
+</html>

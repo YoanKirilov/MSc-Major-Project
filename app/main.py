@@ -18,7 +18,7 @@ from .api import scans as scans_api
 from .api import session as session_api
 from .api import settings as settings_api
 from .build_info import RUNNING_BUILD
-from .config import load_config, resolve_nmap_path
+from .config import AppConfig, load_config, resolve_nmap_path
 from .demo.adapter import DemoFindingsAdapter
 from .demo.runs import DemoRunStore
 from .explanations import ExplanationService, OllamaExplanationProvider
@@ -39,7 +39,8 @@ from .storage.json_store import DocumentTooLarge, JsonStore
 async def lifespan(app: FastAPI):
     # Own the data folder before recovering jobs or touching persisted state.
     # An OS lock is released on process exit; a leftover file is not a stale lock.
-    data_dir = Path(load_config().data_dir).resolve()
+    config = getattr(app.state, "initial_config", None) or load_config()
+    data_dir = Path(config.data_dir).resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
     lock = FileLock(str(data_dir / "app-instance.lock"), thread_local=False)
     try:
@@ -64,7 +65,7 @@ async def lifespan(app: FastAPI):
 async def owned_lifespan(app: FastAPI):
     # Create the shared services once for this app instance, so requests use the same stores,
     # job supervisor and resource limits.
-    config = load_config()
+    config = getattr(app.state, "initial_config", None) or load_config()
     data_dir = Path(config.data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
     app.state.config = config
@@ -142,12 +143,15 @@ async def owned_lifespan(app: FastAPI):
                 await app.state.ollama_runtime.close()
 
 
-def create_app(*, session_manager: SessionManager | None = None) -> FastAPI:
+def create_app(
+    *, session_manager: SessionManager | None = None, config: AppConfig | None = None
+) -> FastAPI:
     # The home-user UI is entirely same-origin. FastAPI's optional Swagger/ReDoc
     # pages use external scripts and inline bootstraps incompatible with that CSP;
     # retain the machine-readable schema rather than serving broken CDN-based UIs.
     app = FastAPI(title="Network Assessor", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.initial_session_manager = session_manager
+    app.state.initial_config = config
     app.state.response_factory = JSONResponse
     app_root = Path(__file__).resolve().parent
     templates = Jinja2Templates(directory=str(app_root / "templates"))

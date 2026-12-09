@@ -13,6 +13,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     subparsers = parser.add_subparsers(dest="command")
 
+    launch = subparsers.add_parser("launch", help="Open the desktop launcher")
+    launch.add_argument("--no-browser", action="store_true")
+
     doctor = subparsers.add_parser("doctor", help="Check runtime dependencies")
     doctor.set_defaults(command="doctor")
 
@@ -38,6 +41,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.command == "launch":
+        from .launcher import main as launch_desktop
+
+        return launch_desktop(["--no-browser"] if args.no_browser else [])
 
     if args.command == "storage":
         from filelock import Timeout

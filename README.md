@@ -33,6 +33,16 @@ An open service is an observation to interpret. No findings, a checklist mark or
 AI explanation establishes that a device is secure. Coverage and unfinished checks
 remain part of every assessment.
 
+## Open NetGuard
+
+After initial setup, double-click **Start NetGuard.cmd** or use the **NetGuard AI**
+desktop shortcut. A small launcher starts the local backend and opens the browser;
+keep it open or minimised while using the app. **Close NetGuard** stops the owned
+backend after confirmation. Opening the shortcut again reuses the same launcher.
+
+The [launcher guide](docs/launcher-help.html) covers first-time requirements and
+startup problems. This is an everyday launcher, not a self-contained installer.
+
 ## Quick start
 
 Install **Python 3.11+**, **Nmap** with the required platform permissions, and

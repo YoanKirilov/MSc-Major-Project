@@ -44,7 +44,28 @@ ollama pull llama3.2:3b
 Installing Python dependencies alone does not provide Nmap, packet-capture support
 or the scan permissions required by the chosen profile.
 
-## Open the application
+## Open without a terminal
+
+After initial setup, Windows users can double-click **Start NetGuard.cmd** in the
+project folder or use a desktop shortcut targeting `.venv/Scripts/pythonw.exe`
+with arguments `-m app.launcher` and the project folder as its working directory.
+The installed package also provides a `netguard` GUI entry point. Python with
+Tcl/Tk and the normal application dependencies must already be installed.
+
+Run `scripts/create_desktop_shortcut.ps1` once after setup to create the shortcut
+for the current Windows user. It does not change startup services or require admin
+permissions.
+
+The launcher opens the authenticated browser session after startup, shows errors
+without a terminal, and owns the backend until **Close NetGuard** is confirmed.
+Repeated opens return to the same launcher through local control messages that
+contain no session credential. If a terminal-started backend already owns the
+store, it is preserved; finish its work and close it once before switching.
+
+Starting the launcher never starts a scan, installs software or downloads a model.
+See the [plain-language launcher guide](launcher-help.html).
+
+## Open from a terminal
 
 Use the private session URL printed after startup. Keep its token out of shared
 screenshots, reports and commits. The backend binds to loopback. Custom ports use
