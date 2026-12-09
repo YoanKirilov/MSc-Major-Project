@@ -223,7 +223,8 @@ def test_cli_can_open_the_same_desktop_launcher(monkeypatch):
     monkeypatch.setattr("app.launcher.main", lambda args: calls.append(args) or 0)
     assert main(["launch"]) == 0
     assert main(["launch", "--no-browser"]) == 0
-    assert calls == [[], ["--no-browser"]]
+    assert main(["launch", "--window"]) == 0
+    assert calls == [[], ["--no-browser"], ["--window"]]
 
 
 def test_package_exposes_a_gui_entry_point():

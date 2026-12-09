@@ -37,9 +37,10 @@ remain part of every assessment.
 ## Open NetGuard
 
 After initial setup, double-click **Start NetGuard.cmd** or use the **NetGuard AI**
-desktop shortcut. A small launcher starts the local backend and opens the browser;
-keep it open or minimised while using the app. **Close NetGuard** stops the owned
-backend after confirmation. Opening the shortcut again reuses the same launcher.
+desktop shortcut. On Windows, NetGuard starts in the background and opens the
+browser without a separate startup window. Double-click the shortcut again to
+return to the app. To finish, right-click its icon in the Windows notification
+area beside the clock and choose **Close NetGuard**; confirm to stop the owned backend.
 
 Closing the browser tab leaves NetGuard running. Starting the launcher opens the
 application; a scan still requires its usual target selection and permission confirmation.

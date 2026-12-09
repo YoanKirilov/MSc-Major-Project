@@ -22,8 +22,10 @@ contains acceptance criteria; [verification status](verification-status.md) reco
 ## Desktop startup delivered 9 December 2026
 
 The shortcut and project-folder launcher remove the everyday terminal step. The
-launcher opens the authenticated browser session, reuses the existing launcher on
-repeat opens, and provides explicit shutdown. It preserves separately started
+launcher opens the authenticated browser session without a separate visible window
+during normal Windows startup, reuses the running instance on repeat opens, and
+provides explicit shutdown through its notification icon. Errors or `--window`
+retain the visible recovery controls. It preserves separately started
 backends and the existing report store. Setup still requires Python/Tcl/Tk, the
 application dependencies, Nmap/Npcap and the installed Ollama model for AI wording.
 No installer, automatic component download or measured home-user benefit is claimed.

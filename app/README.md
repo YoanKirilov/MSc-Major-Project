@@ -8,7 +8,7 @@ Nmap observations and fixed priorities remain available independently of model w
 
 | Area | Responsibility | Useful entry points |
 | --- | --- | --- |
-| Desktop startup | Launcher window, owned backend and duplicate-open coordination | [`launcher.py`](launcher.py), [`launcher_runtime.py`](launcher_runtime.py), [`launcher_control.py`](launcher_control.py) |
+| Desktop startup | Background Windows startup, notification controls, owned backend and duplicate-open coordination | [`launcher.py`](launcher.py), [`launcher_tray.py`](launcher_tray.py), [`launcher_runtime.py`](launcher_runtime.py), [`launcher_control.py`](launcher_control.py) |
 | Entry points | CLI, startup and page routing | [`cli.py`](cli.py), [`main.py`](main.py), [`config.py`](config.py) |
 | API | Session-protected scans, settings, reports and device operations | [`api/scans.py`](api/scans.py), [`api/devices.py`](api/devices.py), [`api/report_export.py`](api/report_export.py) |
 | Jobs | Admission, bounded execution, progress and cancellation | [`jobs/supervisor.py`](jobs/supervisor.py), [`jobs/scheduling.py`](jobs/scheduling.py) |
@@ -24,7 +24,7 @@ Nmap observations and fixed priorities remain available independently of model w
 
 ## Find a feature
 
-- **Desktop startup and shutdown:** `launcher.py`, `launcher_runtime.py` and `launcher_control.py`; [user guide](../docs/getting-started.md#open-without-a-terminal).
+- **Desktop startup and shutdown:** `launcher.py`, `launcher_tray.py`, `launcher_runtime.py` and `launcher_control.py`; [user guide](../docs/getting-started.md#open-without-a-terminal).
 - **Windows helpers without console flashes:** `process_options.py`, used by captured configuration/network/scanner processes.
 - **Light/Deep scope and timing:** `scanner/commands.py`, `security/scope.py` and `jobs/supervisor.py`.
 - **Reports and unfinished-check retry:** `api/scans.py`, `storage/json_store.py` and `static/js/scan.js`.

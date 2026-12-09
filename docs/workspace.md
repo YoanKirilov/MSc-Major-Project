@@ -29,9 +29,9 @@ files were verified against that backup; no saved application results were moved
 ## Everyday desktop startup
 
 After initial setup, use **NetGuard AI** on the Windows desktop or **Start NetGuard.cmd**
-in the project root. The launcher owns the backend it starts and must remain open
-or minimised. Finish checks and choose **Close NetGuard** before restarting after
-Python changes. Browser refresh alone does not restart the backend. See the
+in the project root. Normal Windows startup runs in the background with no visible
+launcher window. Finish checks and choose **Close NetGuard** from its notification
+icon beside the clock before restarting after Python changes. Browser refresh alone does not restart the backend. See the
 [launcher instructions](getting-started.md#open-without-a-terminal).
 
 This is the normal daily route for home users. The VS Code task below remains an

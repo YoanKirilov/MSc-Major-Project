@@ -23,6 +23,7 @@ def main():
         "app.launcher",
         "app.launcher_control",
         "app.launcher_runtime",
+        "app.launcher_tray",
         "app.jobs.enrichment",
         "app.scanner.observations",
         "app.scanner.certificates",

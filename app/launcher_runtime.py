@@ -117,7 +117,7 @@ class DesktopBackend:
                         backend.owned = True
                         backend.url = manager.get_bootstrap_url(port)
                         backend.message = (
-                            "NetGuard is running. Keep this launcher open while using the app."
+                            "NetGuard is running. Use the desktop icon to return to the app."
                         )
                         backend.phase = "ready"
 

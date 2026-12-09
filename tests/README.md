@@ -53,7 +53,9 @@ On Linux, use the virtual environment's `bin/python` path. See the
 
 [`unit/test_launcher.py`](unit/test_launcher.py) covers duplicate-open messages,
 credential-free coordination, startup/port configuration, backend ownership and
-launcher control behaviour. It is part of the offline Python suite. The installed
+launcher control behaviour. [`unit/test_background_launcher.py`](unit/test_background_launcher.py)
+covers hidden reopening, recovery windows, queued notification actions and diagnostic
+mode. These are part of the offline Python suite. The installed
 package check also verifies the GUI entry point and launcher modules.
 
 ```powershell

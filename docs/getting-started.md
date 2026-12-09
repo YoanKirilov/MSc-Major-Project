@@ -53,22 +53,25 @@ or the scan permissions required by the chosen profile.
 
 After initial setup, double-click **NetGuard AI** on the Windows desktop or
 **Start NetGuard.cmd** in the project folder. The launcher starts the local backend,
-then opens its authenticated session in the default browser. Keep the small launcher
-window open or minimised while using NetGuard.
+then opens its authenticated session in the default browser. On Windows, normal
+startup stays in the background; no separate launcher window needs to stay visible.
+A NetGuard icon in the notification area beside the clock provides optional
+controls. If Windows puts it in the overflow area, use the **Show hidden icons**
+arrow beside the clock.
 
 | Control or action | Behaviour |
 | --- | --- |
-| **Open NetGuard** | Open the running app again, including after closing its browser tab |
-| **Setup help** | Open the local startup guide; installed packages without that guide use the project README |
-| **Try again** | Retry backend startup after correcting an error; shown when startup fails |
-| **Close NetGuard** or the window close button | Ask for confirmation when the launcher owns a running backend, then stop it; completed results remain saved |
-| Open the shortcut again | Return to the existing launcher and open its browser session |
-| Close only the browser tab | Leave the backend running; return through **Open NetGuard** |
+| Double-click the desktop shortcut again | Reopen the running app in the browser without showing a startup window |
+| Notification icon: **Open NetGuard** | Open the app again; double-clicking the notification icon also opens it |
+| Notification icon: **Setup help** | Open the local startup guide; installed packages without that guide use the project README |
+| Notification icon: **Close NetGuard** | Ask for confirmation when the launcher owns a running backend, then stop it; completed results remain saved |
+| Close only the browser tab | Leave NetGuard running; return using the desktop shortcut |
+| Error window: **Try again** | Retry after correcting a startup problem; this window appears when recovery controls are needed |
 
 Finish active checks before closing NetGuard. Confirmed shutdown stops work still
 running; it does not turn unfinished checks into completed results. If the launcher
 finds a backend started from a terminal or VS Code, it leaves that backend running
-and offers **Close launcher**. Use the existing browser session, finish its work and
+and offers **Close launcher** in the notification menu. Use the existing browser session, finish its work and
 close the old backend once before switching to desktop startup.
 
 Starting the launcher does not begin a scan. Select targets and confirm permission
@@ -85,8 +88,11 @@ the project, remove its old shortcut and run the helper from the new location.
 
 Python with Tcl/Tk and the normal application dependencies must already be installed.
 Installed packages also provide the `netguard` GUI entry point. For a diagnostic
-terminal launch, use `.\.venv\Scripts\python.exe -m app launch`; add `--no-browser`
-to wait for **Open NetGuard** instead of opening the browser automatically.
+terminal launch with visible controls, use
+`.\.venv\Scripts\python.exe -m app launch --window`. Add `--no-browser` to wait
+for **Open NetGuard** instead of opening the browser automatically. Windows uses
+background startup by default; other platforms retain the visible launcher. If
+Windows cannot create its notification icon, visible controls remain available.
 
 The launcher listens on loopback. If its preferred port is occupied by another app,
 it can reserve an available loopback port and open the matching session. Use the
@@ -102,7 +108,8 @@ in memory. Local diagnostics rotate in `launcher.log` in the configured data fol
 | The setup guide opens instead of the launcher | Complete the project's `.venv` setup; check that the project folder has not moved |
 | The shortcut cannot find Python after moving the project | Remove the old project shortcut and recreate it using the helper in the new folder |
 | Setup is incomplete | Install the pinned application dependencies and Python's Tcl/Tk component |
-| The browser does not open | Check the default browser, then choose **Open NetGuard** again |
+| The browser does not open | Recovery controls appear; check the default browser, then choose **Open NetGuard** again |
+| The notification icon is not beside the clock | Check **Show hidden icons**, or reopen the app with the desktop shortcut |
 | The data folder is busy or unavailable | Finish work in another instance using that store, close it normally and check that the folder is writable |
 | Nmap or AI is unavailable | Check Settings for component status; saved reports remain readable and fixed guidance remains available when AI preparation fails |
 
@@ -135,7 +142,8 @@ The Live Server shortcut on `app/templates/dashboard.html` redirects to the back
 on port 8765. It does not run Python or start a scan by itself. The backend must
 already be running; custom ports require the printed session URL.
 
-After Python changes, finish active work, close the launcher or backend task, then
+After Python changes, finish active work, use the notification menu's **Close NetGuard**
+(or close the diagnostic window/backend task), then
 start it again and reopen its session. Refreshing a browser tab alone does not reload
 the Python application.
 

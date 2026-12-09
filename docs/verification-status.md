@@ -5,6 +5,27 @@ verification, live observations, participant research and release approval are
 distinct. Earlier dated entries retain their own source and acceptance scope.
 No complete release or reader-effectiveness claim is made.
 
+## Background startup: 9 December 2026
+
+The follow-up to `45d8a70` makes normal Windows startup windowless. The desktop
+shortcut reopens the existing browser session, while a native notification icon
+provides Open, Setup help and confirmed shutdown. Errors, `--window`, other platforms,
+or an unavailable notification area retain visible recovery controls.
+
+| Evidence | Local result |
+| --- | --- |
+| Full offline gate | 1,106 Python passes, six skips and 188 opt-in deselections; 325 JavaScript tests, syntax, lint, formatting and whitespace checks passed |
+| Native Windows integration | Hidden startup, second-process authenticated reopen, native notification callback, three valid session opens, backend shutdown and notification-icon removal passed in an isolated empty store |
+| Installed package | Fresh pinned build/install passed, including the notification module, GUI entry point, seven pages, 36 assets and synthetic report lifecycle |
+| Security | Pinned dependency audits passed; 17 low static findings, zero medium/high findings and zero potential secrets |
+
+The first package attempt inherited the development import path and failed its
+fresh builder's dependency check. Repeating the gate without that path passed;
+the failed invocation remains in the local evidence. No new network scan, model
+request, reader study or independent accessibility acceptance is established by
+these checks. The earlier window-based launcher record below retains its original
+revision. Hosted outcomes remain separately visible in GitHub Actions.
+
 ## Desktop launcher: 9 December 2026
 
 Verified source: [`89a420d` (Add one-click desktop launcher for NetGuard)](https://github.com/YoanKirilov/MSc-Major-Project/commit/89a420de7ba868e37bc50ab7eed28a2bdb04096e).

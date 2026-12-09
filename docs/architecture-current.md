@@ -8,7 +8,7 @@ user-to-report process and [verification status](verification-status.md) for mea
 
 | Area | Responsibility |
 | --- | --- |
-| `app/launcher.py`, `app/launcher_runtime.py`, `app/launcher_control.py` | Desktop controls, owned backend lifecycle and duplicate-open requests without session credentials |
+| `app/launcher.py`, `app/launcher_tray.py`, `app/launcher_runtime.py`, `app/launcher_control.py` | Background Windows startup, notification controls, owned backend lifecycle and credential-free duplicate-open requests |
 | `app/cli.py`, `app/main.py`, `app/config.py` | Start the loopback app, own its data folder, configure services |
 | `app/process_options.py` | Hide console windows for captured Windows helper processes |
 | `app/api/` | Authenticated/validated scan, report, settings, inventory and annotation boundaries |
@@ -24,13 +24,18 @@ user-to-report process and [verification status](verification-status.md) for mea
 ## Desktop startup
 
 On Windows, the shortcut and `Start NetGuard.cmd` use `pythonw.exe -m app.launcher`.
-Tk owns the desktop controls; a worker thread runs Uvicorn. The launcher reserves a
+Tk runs a hidden GUI event loop during normal Windows startup, with a native
+notification icon providing Open, Setup help and Close actions; a worker thread
+runs Uvicorn. The same GUI thread handles native icon callbacks and window controls.
+An error or `--window` exposes the recovery window; other platforms retain visible
+controls. The launcher reserves a
 loopback socket and passes the selected port through the same application configuration
 used for session/origin validation. It opens the bootstrap session only after server
 startup. The private URL stays in memory rather than duplicate-open files or access logs.
 
 A per-store launcher lock and bounded local open/acknowledgement messages return
-repeated launches to the original window. The backend's existing instance lock still
+repeated launches to the original process, which reopens the browser without
+showing its hidden window. The backend's existing instance lock still
 protects the report store. A separately started backend is preserved; closing the
 desktop window only shuts down a backend that window owns. Normal shutdown stops
 active work and retains completed saved evidence.

@@ -23,12 +23,23 @@ def critical(message):
 
 
 class LauncherWindow:
-    def __init__(self, root, backend, control, *, opener=webbrowser.open, auto_open=True):
+    def __init__(
+        self,
+        root,
+        backend,
+        control,
+        *,
+        opener=webbrowser.open,
+        auto_open=True,
+        background=False,
+        tray=None,
+    ):
         import tkinter as tk
         from tkinter import ttk
 
         self.root, self.backend, self.control = root, backend, control
         self.opener, self.auto_open = opener, auto_open
+        self.background, self.tray = background, tray
         self.opened = False
         self.closing = False
         self.last_phase = None
@@ -76,14 +87,22 @@ class LauncherWindow:
         self.backend.start()
         root.after(100, self.poll)
 
+    def show_window(self):
+        self.root.deiconify()
+        self.root.lift()
+
     def open(self):
-        if not self.backend.url or self.closing:
+        if self.closing:
+            return
+        if not self.backend.url:
+            self.auto_open, self.opened = True, False
             return
         try:
             opened = self.opener(self.backend.url)
         except OSError:
             opened = False
         if opened is False:
+            self.show_window()
             self.status.set(
                 "Your browser could not open. Check the default browser "
                 "and try Open NetGuard again."
@@ -112,12 +131,19 @@ class LauncherWindow:
                 ["!disabled"] if phase in {"ready", "external"} else ["disabled"]
             )
             if phase == "error":
+                self.show_window()
                 self.retry_button.grid()
             else:
                 self.retry_button.grid_remove()
             self.close_button.configure(
                 text="Close launcher" if phase == "external" else "Close NetGuard"
             )
+            if self.tray is not None:
+                self.tray.close_label = (
+                    "Close launcher" if phase == "external" else "Close NetGuard"
+                )
+            if phase == "stopped" and not self.closing:
+                self.show_window()
         if phase in {"ready", "external"} and not self.opened:
             self.opened = True
             if self.auto_open:
@@ -127,9 +153,19 @@ class LauncherWindow:
         except (OSError, ValueError):
             requested = False
         if requested and not self.closing:
-            self.root.deiconify()
-            self.root.lift()
+            if not self.background:
+                self.show_window()
             self.open()
+        if self.tray is not None and not self.closing:
+            for action in self.tray.poll():
+                handlers = {
+                    "open": self.open,
+                    "help": self.help,
+                    "close": self.close,
+                    "show": self.show_window,
+                }
+                if action in handlers:
+                    handlers[action]()
         if self.closing and not self.backend.alive():
             self.root.destroy()
             return
@@ -162,9 +198,13 @@ def main(argv=None):
     parser.add_argument(
         "--no-browser", action="store_true", help="Keep the browser closed until Open is pressed"
     )
+    parser.add_argument(
+        "--window", action="store_true", help="Show the startup window for troubleshooting"
+    )
     args = parser.parse_args(argv)
     control = None
     backend = None
+    tray = None
     try:
         import tkinter as tk
 
@@ -182,8 +222,26 @@ def main(argv=None):
             )
             return 1
         root = tk.Tk()
+        background = sys.platform == "win32" and not args.window
+        if background:
+            root.withdraw()
+            try:
+                from app.launcher_tray import NativeTray
+
+                tray = NativeTray(Path(__file__).resolve().parent / "static" / "favicon.ico")
+            except OSError:
+                # Keep visible controls if the Windows notification area is unavailable.
+                background = False
+                root.deiconify()
         backend = DesktopBackend(config)
-        LauncherWindow(root, backend, control, auto_open=not args.no_browser)
+        LauncherWindow(
+            root,
+            backend,
+            control,
+            auto_open=not args.no_browser,
+            background=background,
+            tray=tray,
+        )
         root.mainloop()
         return 0
     except ImportError:
@@ -199,6 +257,8 @@ def main(argv=None):
         )
         return 1
     finally:
+        if tray is not None:
+            tray.close()
         if backend is not None:
             backend.stop()
             if backend.thread is not None:
