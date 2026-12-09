@@ -11,6 +11,9 @@ describe the current project. Earlier cleanup records are preserved in
 - `scripts/`: repeatable checks, packaging, security and evaluation preparation.
 - `docs/`: current guides/templates; `docs/archive/records/` contains dated records,
   and `docs/archive/snapshots/` preserves superseded long-form guide versions.
+- `docs/evaluation/templates/`: the empty evaluation forms and example lab expectations.
+- Local `testing/`, `others/` and `GENERATED-CONTENT.html`: generated dissertation
+  material, excluded by the shared `.gitignore`; separate from runnable `tests/`.
 - `.venv`: normal runtime; `.venv-quality`: development/browser checks;
   `.venv-quality-security`: isolated audit tools. Other existing environments may
   be retained evidence; they are not automatically deleted.
@@ -22,6 +25,18 @@ Documentation organisation on 29 October moved 83 historical records into
 The local pre-change ZIP and relocation manifest are in ignored
 `.test-artifacts/docs-organisation-20261029/`. All 109 original documentation/README
 files were verified against that backup; no saved application results were moved.
+
+## Everyday desktop startup
+
+After initial setup, use **NetGuard AI** on the Windows desktop or **Start NetGuard.cmd**
+in the project root. Normal Windows startup runs in the background with no visible
+launcher window. Finish checks and choose **Close NetGuard** from its notification
+icon beside the clock before restarting after Python changes. Browser refresh alone does not restart the backend. See the
+[launcher instructions](getting-started.md#open-without-a-terminal).
+
+This is the normal daily route for home users. The VS Code task below remains an
+alternative for development; do not start both against the same store. A launcher
+finding a separately started backend preserves it and provides **Close launcher**.
 
 ## VS Code task
 
@@ -44,6 +59,10 @@ ask the user to start the VS Code task. Never stop another listener or active jo
 The task terminal contains the private session link; do not publish it.
 
 ## Cleanup
+
+The [repository map](repository-layout.md) records the 8 December documentation
+organisation. Application, script and dependency entry points retain their existing
+locations. Generated evidence and environments are retained locally.
 
 The existing helper provides a narrow preview:
 

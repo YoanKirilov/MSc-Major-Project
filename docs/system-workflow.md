@@ -1,7 +1,8 @@
 # How NetGuard works
 
-Current source overview, 29 October 2026. Implementation is separate from final
-verification; see [current status](verification-status.md).
+Desktop startup updated 9 December 2026; the dated network-monitor discussion below
+retains its original scope. Implementation is separate from final verification;
+see [current status](verification-status.md).
 
 ```mermaid
 flowchart TD
@@ -19,6 +20,13 @@ flowchart TD
 ```
 
 ## 1. Start and authorise
+
+After initial setup, the Windows desktop launcher starts the local app and opens
+its authenticated browser session without a separate visible startup window.
+Return by double-clicking the desktop icon again. Finish checks before choosing
+**Close NetGuard** from its notification icon beside the clock. Closing the browser
+alone leaves the backend running. Startup does not begin a scan. See the
+[desktop guide](getting-started.md#open-without-a-terminal).
 
 FastAPI serves the browser UI on loopback. A private bootstrap link establishes a
 local session; mutations also require origin/CSRF checks. The user confirms authority.

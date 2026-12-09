@@ -84,7 +84,7 @@ alone do not provide a reliable list of device names.
 ## Nontechnical-reader study
 
 Use [the session kit](evaluation-session.md) and the header-only
-[results template](evaluation-results-template.csv). Neither contains invented participant results.
+[results template](evaluation/templates/evaluation-results-template.csv). Neither contains invented participant results.
 
 Recruit participants who do not work in computing, using the university's required
 consent/ethics process. Use synthetic examples: an observed service needing review,

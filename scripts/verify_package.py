@@ -3,6 +3,7 @@
 import os
 import tempfile
 from importlib import import_module
+from importlib.metadata import distribution
 from importlib.util import find_spec
 from pathlib import Path
 from uuid import uuid4
@@ -19,6 +20,10 @@ def main():
     if "site-packages" not in str(installed):
         raise RuntimeError("Verification imported the checkout rather than the installed wheel")
     for name in (
+        "app.launcher",
+        "app.launcher_control",
+        "app.launcher_runtime",
+        "app.launcher_tray",
         "app.jobs.enrichment",
         "app.scanner.observations",
         "app.scanner.certificates",
@@ -32,6 +37,12 @@ def main():
     ):
         module = import_module(name)
         assert Path(module.__file__).resolve().is_relative_to(installed), name
+    assert any(
+        entry.group == "gui_scripts"
+        and entry.name == "netguard"
+        and entry.value == "app.launcher:main"
+        for entry in distribution("network-assessor").entry_points
+    )
     for name in ("app.api.monitoring", "app.jobs.monitoring", "app.storage.monitoring"):
         assert find_spec(name) is None, f"Removed periodic implementation remains installed: {name}"
     with tempfile.TemporaryDirectory(prefix="netguard-package-") as temporary:

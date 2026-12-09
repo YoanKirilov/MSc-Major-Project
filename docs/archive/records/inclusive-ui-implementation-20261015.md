@@ -141,7 +141,7 @@ single clean run. Source/test lint and formatting passed after these fixes.
 The existing [session kit](../../evaluation-session.md) now has inclusive synthetic tasks,
 accommodations, ethics/consent, unsafe-interpretation checks and actual keyboard/
 screen-reader/voice/magnification/physical-device follow-up. The new
-[UI task log](../../evaluation-ui-tasks-template.csv) is header-only; original AI-comparison
+[UI task log](../../evaluation/templates/evaluation-ui-tasks-template.csv) is header-only; original AI-comparison
 scores remain separate. Recruitment, independent scoring and actual sessions need
 participants and the university's approvals. No clearance or participant evidence
 is asserted by this implementation. Browser emulation is not a physical-phone pass.

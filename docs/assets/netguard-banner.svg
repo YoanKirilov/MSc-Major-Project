@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="280" viewBox="0 0 1280 280" role="img" aria-labelledby="title description">
+  <title id="title">NetGuard AI</title>
+  <desc id="description">Local network assessment for home users. Collect observations, assess with rules, explain next steps.</desc>
+  <rect width="1280" height="280" rx="20" fill="#0b1b24"/>
+  <path d="M990 0h290v280h-160z" fill="#102e37"/>
+  <path d="M1098 0h182v280h-70z" fill="#163d44"/>
+  <g transform="translate(58 56)" fill="none" stroke="#51d4ce" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m50 0 40 15v31c0 29-18 51-40 61C28 97 10 75 10 46V15z"/>
+    <path d="m29 51 15 15 29-31"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="184" y="96" fill="#f5fbfc" font-size="48" font-weight="700">NetGuard <tspan fill="#51d4ce">AI</tspan></text>
+    <text x="185" y="135" fill="#b9d3db" font-size="23">Local network assessment for home users</text>
+    <text x="185" y="170" fill="#86adb8" font-size="17">Python 3.11+ / FastAPI / Nmap / Local Ollama</text>
+    <rect x="58" y="209" width="298" height="42" rx="9" fill="#173641"/>
+    <text x="82" y="236" fill="#e2f3f5" font-size="18">Collect observations</text>
+    <path d="M373 230h30m-8-7 8 7-8 7" fill="none" stroke="#51d4ce" stroke-width="2"/>
+    <rect x="420" y="209" width="298" height="42" rx="9" fill="#173641"/>
+    <text x="444" y="236" fill="#e2f3f5" font-size="18">Assess with fixed rules</text>
+    <path d="M735 230h30m-8-7 8 7-8 7" fill="none" stroke="#51d4ce" stroke-width="2"/>
+    <rect x="782" y="209" width="298" height="42" rx="9" fill="#173641"/>
+    <text x="806" y="236" fill="#e2f3f5" font-size="18">Explain next steps</text>
+  </g>
+</svg>

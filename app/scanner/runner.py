@@ -6,6 +6,8 @@ import signal
 import time
 from dataclasses import dataclass
 
+from app.process_options import quiet_process_options
+
 
 @dataclass(frozen=True)
 class ProcessResult:
@@ -99,6 +101,7 @@ async def run_process(
         "stdin": asyncio.subprocess.DEVNULL,
         "stdout": asyncio.subprocess.PIPE,
         "stderr": asyncio.subprocess.PIPE,
+        **quiet_process_options(),
     }
     if os.name == "posix":
         kwargs["start_new_session"] = True

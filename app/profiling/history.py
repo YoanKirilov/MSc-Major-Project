@@ -95,6 +95,23 @@ def ports(doc, dev):
     }
 
 
+def compatible_checks(current, device, previous, old):
+    return (
+        current.policy.get("profile_id") is not None
+        and all(
+            isinstance(doc.policy.get(key), list)
+            for doc in (current, previous)
+            for key in ("tcp_ports", "udp_ports")
+        )
+        and all(
+            current.policy.get(key) == previous.policy.get(key)
+            for key in ("profile_id", "tcp_ports", "udp_ports")
+        )
+        and complete(current, device.ip)
+        and complete(previous, old.ip)
+    )
+
+
 def format_ports(values):
     labels = [f"{proto.upper()} {port}" for proto, port in sorted(values)]
     return (
@@ -224,11 +241,16 @@ def compare_history(current, previous):
                 " This does not mean the device is new to your network; "
                 "an IP address alone is not a reliable identity."
             )
+            device.comparison.reason = message
             detail(
                 device, "history", "Earlier observations", message, "Saved reports", "not_checked"
             )
             continue
-        last, old = matches[0]
+        # Use the latest compatible completed pair, even after a different-profile check.
+        last, old = next(
+            ((p, old) for p, old in matches if compatible_checks(current, device, p, old)),
+            matches[0],
+        )
         device.comparison.source_scan_id = UUID(last.scan_id)
         device.comparison.source_created_at = last.created_at
         restore_previous_name(device, matches, current.created_at)
@@ -241,20 +263,7 @@ def compare_history(current, previous):
             "Saved reports",
             "inferred",
         )
-        comparable = (
-            current.policy.get("profile_id") is not None
-            and all(
-                isinstance(doc.policy.get(key), list)
-                for doc in (current, last)
-                for key in ("tcp_ports", "udp_ports")
-            )
-            and all(
-                current.policy.get(k) == last.policy.get(k)
-                for k in ("profile_id", "tcp_ports", "udp_ports")
-            )
-            and complete(current, device.ip)
-            and complete(last, old.ip)
-        )
+        comparable = compatible_checks(current, device, last, old)
         if not comparable:
             reasons = []
             if not complete(current, device.ip) or not complete(last, old.ip):

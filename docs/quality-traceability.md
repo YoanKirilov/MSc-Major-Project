@@ -29,5 +29,5 @@ The agreed scope is bounded service/configuration observation, qualified device
 information, deterministic priorities, explicit CVE research and controlled local
 plain-language assistance. Botnets, credential attacks, continuous traffic ML and
 automatic isolation are background/future work rather than missing current promises.
-Use [the active plan](literature-alignment-implementation-20261029.md) and
+Use [the recorded implementation plan](archive/records/literature-alignment-implementation-20261029.md) and
 [controlled evaluation](controlled-evaluation.md) for the remaining delivery and study work.

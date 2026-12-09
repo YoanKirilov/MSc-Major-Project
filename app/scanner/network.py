@@ -10,6 +10,8 @@ from copy import deepcopy
 from ipaddress import IPv4Address, ip_network
 from time import monotonic
 
+from app.process_options import quiet_process_options
+
 
 class SnapshotUnavailable(Exception):
     """A local query failed; this is not proof that the network changed."""
@@ -80,6 +82,7 @@ def _query_windows_connections():
             text=True,
             timeout=8,
             check=False,
+            **quiet_process_options(),
         )
         if result.returncode:
             raise SnapshotUnavailable("adapter_query_failed")

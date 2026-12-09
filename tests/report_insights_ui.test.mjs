@@ -71,3 +71,10 @@ test('empty and unmatched comparison summaries do not become a no-change or safe
     assert.match(document.querySelector('#feature-inventory-list').textContent, /No features were recorded accepting requests.*Not every possible feature was checked.*does not prove.*safe/);
   }
 });
+
+test('legacy missing comparison keeps its saved reason for an unavailable earlier match', () => {
+  const values = comparisonEntries({...data, devices:[{...device, details:[{kind:'history',label:'Earlier observations',value:'No usable network-adapter address was recorded.'}]}]});
+  assert.equal(values[0].status, 'not_compared');
+  assert.match(values[0].reason, /No usable network-adapter address/);
+  assert.equal(values[0].source_scan_id, undefined);
+});

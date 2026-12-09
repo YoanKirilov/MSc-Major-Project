@@ -324,7 +324,8 @@ def test_refresh_guidance_requires_csrf_preserves_evidence_and_does_not_rescan(
         monkeypatch.setattr(client.app.state.supervisor, "start", forbidden)
         monkeypatch.setattr(client.app.state.explanations, "explain_scan", forbidden)
         url = f"/api/live-scans/{scan.scan_id}"
-        assert client.get(url).json()["guidance_status"]["refresh_available"]
+        original_view = client.get(url).json()
+        assert original_view["guidance_status"]["refresh_available"]
         assert (
             client.post(
                 url + "/refresh-guidance",
@@ -354,7 +355,8 @@ def test_refresh_guidance_requires_csrf_preserves_evidence_and_does_not_rescan(
             result["findings"][0]["evidence"]
             == scan.findings[0].model_dump(mode="json")["evidence"]
         )
-        assert result["devices"] == [device.model_dump(mode="json") for device in scan.devices]
+        assert result["devices"] == original_view["devices"]
+        assert client.app.state.store._load_scan(scan.scan_id).devices == scan.devices
         assert result["ai_requests_used"] == 0
         client.app.state.store._update_scan(
             scan.scan_id, lambda current: current.model_copy(update={"phase": "analysis"}), None

@@ -18,7 +18,8 @@ export function comparisonEntries(data) {
   return (data.devices || []).map(device => {
     const value = device.comparison;
     if (value) return { device, ...value };
-    const older = device.details?.find(item => item.kind === 'history' && item.label === 'Service comparison');
+    const older = device.details?.find(item => item.kind === 'history' && item.label === 'Service comparison')
+      || device.details?.find(item => item.kind === 'history' && item.label === 'Earlier observations');
     return { device, status: 'not_compared', reason: older
       ? `This older report has text-only comparison information: ${older.value}`
       : 'We could not compare this device with an earlier completed check. This does not mean nothing changed.' };
