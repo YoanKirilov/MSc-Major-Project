@@ -1,7 +1,5 @@
 # NetGuard AI
 
-NetGuard AI is a local network and IoT security assessment prototype for non-expert home users. It was developed for an MSc Computer Science (Network Engineering) project at the University of Greenwich. The research asked how far AI-assisted explanations could make technical scan findings easier to understand and act on.
-
 [Application and architecture](app/README.md) · [Tests and evaluation](tests/README.md) · [Project scripts](scripts/README.md)
 
 ## What it does
