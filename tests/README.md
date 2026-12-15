@@ -1,32 +1,18 @@
-# Tests
+# Tests and evaluation
 
-[Project home](../README.md) · [Full testing guide](../docs/testing.md) ·
-[Recorded verification](../docs/verification-status.md)
+[Project home](../README.md) · [Scripts](../scripts/README.md)
 
-This folder contains runnable tests. The separately ignored `testing/` folder in
-the author's workspace contains generated dissertation evidence, not this test suite.
+## Run the checks
 
-## Suite map
-
-| Files | Purpose |
-| --- | --- |
-| [`unit/`](unit/) | Scope, commands, parsing, rules, storage, AI validation and resource handling |
-| `integration_test_*.py` | API and workflow integration with prepared dependencies |
-| `*.test.mjs` | JavaScript behaviour and component checks |
-| `browser_test_*.py` | Opt-in Playwright workflows using synthetic scanner/provider responses |
-| [`fixtures/`](fixtures/) | Prepared XML, synthetic data and browser/provider helpers |
-| [`live_provider_test_ollama.py`](live_provider_test_ollama.py) | Explicitly opted-in local model requests |
-
-## Offline checks
-
-From the project root, with the development environment installed:
+Use Python 3.11+ and Node.js. From the project root on Windows:
 
 ```powershell
+python -m venv .venv-quality
+.\.venv-quality\Scripts\python.exe -m pip install -r requirements-dev.lock -e .
 .\.venv-quality\Scripts\python.exe -B scripts/check.py
 ```
 
-The combined gate checks Python, JavaScript, syntax, lint and formatting. By default
-it excludes browser workflows, live lab checks, human studies and actual model requests.
+On Linux, use `.venv-quality/bin/python`. The default check runs offline Python tests, Node tests, lint, formatting and JavaScript syntax checks. Browser runs use prepared scan and model responses. Model calls are a separate opt-in. The evaluation-template test in this checkout still expects `docs/evaluation/templates/lab-expectations-template.json`, which was removed with the old documentation. Expect that test to fail unless the template is available. [Check runner](../scripts/check.py) · [Development dependencies](../requirements-dev.lock) · [Template test](unit/test_evaluation_kit.py)
 
 ## Browser workflows
 
@@ -35,42 +21,17 @@ it excludes browser workflows, live lab checks, human studies and actual model r
 .\.venv-quality\Scripts\python.exe -B scripts/check.py --browser-only --browser-engines chromium,firefox,webkit
 ```
 
-These are real browser executions with synthetic scan/provider replies. They do not
-scan a household network. GitHub Actions keeps each OS, Python and browser combination
-visible in its [workflow](../.github/workflows/checks.yml).
+The Python unit suite covers scope, rules, storage and validation. Browser tests cover tasks such as opening a report, changing settings and sharing results. The launcher tests exercise reopening, backend ownership and recovery controls. [Python tests](unit/) · [Fixtures](fixtures/) · [Launcher tests](unit/test_launcher.py) · [Background startup tests](unit/test_background_launcher.py)
 
-## Focused checks
+## Results in the final report
 
-```powershell
-.\.venv-quality\Scripts\python.exe -m pytest tests/unit/test_commands.py tests/unit/test_rules.py
-node tests/report_export_ui.test.mjs
-```
+| Check | Recorded result | Report reference |
+| --- | --- | --- |
+| Original automated run | 1,066 Python passes and five skips. 324 JavaScript passes. The three browser engines recorded 550 passes and five failures across 185 cases each. An installed-package workflow passed. | Section 8.1, Table 9 |
+| Browser follow-ups | The corrected inline help target-size check passed in all three engines. The Firefox reload timeout remained open. The Firefox CVE interaction passed on one repeat and the original cause remained unconfirmed. | Section 8.2.3, Table 11 |
+| Lighthouse | Scan setup, a completed synthetic report and Settings each scored 100/100 on automated accessibility checks. Practical accessibility across the app needs further evaluation. | Section 8.4, Appendix E |
+| Local models | All 54 requests using six prepared cases passed wording validation. Median response time was 16.80 seconds for Llama 3.2, 11.44 for Qwen 2.5 and 12.60 for Gemma 2 in this experiment. | Sections 8.5–8.5.1, Table 12 |
+| Existing tools | Nmap and Nikto were each run three times against a temporary HTTP service. Nessus, Zenmap and Fing were compared using documentation. The results describe differences in reporting and scan coverage. | Section 8.6, Appendix F |
+| Reader feedback | Two readers reviewed one saved report. Their comments led to suggestions for clearer directions to device settings and a clearer label for inconclusive checks. A direct comparison of reader understanding with fixed and AI wording remains outstanding. | Sections 8.3, 9.2.4 and 9.2.7 |
 
-On Linux, use the virtual environment's `bin/python` path. See the
-[testing guide](../docs/testing.md) for installation and selection options.
-
-## Desktop launcher checks
-
-[`unit/test_launcher.py`](unit/test_launcher.py) covers duplicate-open messages,
-credential-free coordination, startup/port configuration, backend ownership and
-launcher control behaviour. [`unit/test_background_launcher.py`](unit/test_background_launcher.py)
-covers hidden reopening, recovery windows, queued notification actions and diagnostic
-mode. These are part of the offline Python suite. The installed
-package check also verifies the GUI entry point and launcher modules.
-
-```powershell
-.\.venv-quality\Scripts\python.exe -m pytest tests/unit/test_launcher.py
-```
-
-Native Windows startup, authenticated reopening and shutdown were also exercised
-locally on 9 December; see the [verification record](../docs/verification-status.md#desktop-launcher-9-december-2026).
-Unit/package checks do not substitute for native GUI verification or a home-user study.
-
-## Live and research checks
-
-Local model, lab and participant work require their documented explicit opt-ins.
-Use [controlled evaluation](../docs/controlled-evaluation.md) and the
-[reader-session protocol](../docs/evaluation-session.md) for the appropriate evidence.
-
-Retain the source version, environment and original failures. Synthetic fixtures,
-passing software tests and participant comprehension measurements are different results.
+These are historical outcomes from the final report submitted on 14 December 2026. Sections 8–9 and Appendices E–F record the setups, original results and limitations. The presentation summarises the HTTP comparison and reader feedback on slides 4–5.
