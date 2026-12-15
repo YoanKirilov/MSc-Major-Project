@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="docs/assets/netguard-banner.svg" alt="NetGuard AI: local network assessment with clear explanations and practical next steps" width="100%">
-</p>
-
 # NetGuard AI
 
 **Local network checks, explained for home users.**
