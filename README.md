@@ -11,8 +11,6 @@ device reports, review priorities and practical first actions. Python and FastAP
 the local application; Ollama can select reviewed explanation wording while the
 recorded evidence and assessment rules stay in control.
 
-[![Offline and browser checks](https://github.com/YoanKirilov/MSc-Major-Project/actions/workflows/checks.yml/badge.svg)](https://github.com/YoanKirilov/MSc-Major-Project/actions/workflows/checks.yml)
-
 [Get started](docs/getting-started.md) · [Documentation](docs/README.md) ·
 [How it works](docs/system-workflow.md) · [Tests](tests/README.md) ·
 [Repository map](docs/repository-layout.md)
