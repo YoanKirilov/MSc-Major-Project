@@ -63,8 +63,7 @@ async def lifespan(app: FastAPI):
 
 @asynccontextmanager
 async def owned_lifespan(app: FastAPI):
-    # Create the shared services once for this app instance, so requests use the same stores,
-    # job supervisor and resource limits.
+    # Share the same stores, supervisor and limits across requests.
     config = getattr(app.state, "initial_config", None) or load_config()
     data_dir = Path(config.data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)

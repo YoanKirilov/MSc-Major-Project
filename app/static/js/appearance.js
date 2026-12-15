@@ -58,8 +58,7 @@
     }
   }
   function applyAppearancePreferences(patch = {}) {
-    // Apply reading preferences locally and notify the current views, so changing text or
-    // colour does not save scanner settings or start work.
+    // Apply display changes locally without saving scanner settings.
     const next = normalize({ ...preferences, ...patch });
     if (Object.keys(defaults).some(name => next[name] !== preferences[name])) {
       preferences = next;

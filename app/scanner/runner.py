@@ -32,8 +32,7 @@ class _Capture(asyncio.SubprocessProtocol):
         self.error = None
 
     def pipe_data_received(self, fd, data):
-        # Cap each output buffer and mark overflow, so an unusually large scanner response
-        # cannot grow the captured data without a limit.
+        # Cap each buffer and flag overflow rather than silently truncating the output.
         if fd not in self.buffers:
             return
         available = max(0, self.limits[fd] - len(self.buffers[fd]))
@@ -88,8 +87,7 @@ async def run_process(
     stdout_limit: int = 8 * 1024 * 1024,
     stderr_limit: int = 64 * 1024,
 ) -> ProcessResult:
-    # Record timeout and cancellation separately using a monotonic clock, so an interrupted
-    # probe is not mistaken for a completed process.
+    # Use a monotonic timer and distinguish a timeout from a cancelled check.
     if not args or any(not isinstance(argument, str) or not argument for argument in args):
         raise ValueError("process arguments must be non-empty strings")
     if timeout_s <= 0 or min(stdout_limit, stderr_limit) < 0:

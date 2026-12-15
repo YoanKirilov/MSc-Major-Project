@@ -113,8 +113,7 @@ class JsonStore:
 
     def _atomic_write(self, path: Path, payload: str, backup: Path | None = None) -> None:
         # Check UTF-8 bytes before touching the existing file or its backup.
-        # Write and flush a temporary file in the same folder before replacement, so the
-        # published JSON changes as one complete file.
+        # Flush the temporary file in the same folder before replacing the original.
         if len(payload.encode("utf-8")) > self.max_document_bytes:
             raise DocumentTooLarge("managed JSON file exceeds the size limit")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -215,8 +214,7 @@ class JsonStore:
         }
 
     def _load_scan(self, scan_id: UUID | str) -> ScanDocument:
-        # Apply a terminal marker only to its matching report revision, so an old interruption
-        # status cannot overwrite a newer saved result.
+        # Ignore a stop marker from an older revision of this report.
         path = self._scan_dir(scan_id) / "scan.json"
         if not path.exists():
             raise FileNotFoundError(scan_id)
@@ -345,8 +343,7 @@ class JsonStore:
         mutate: Callable,
         expected_revision: int | None,
     ) -> ScanDocument:
-        # Hold the per-scan lock while checking the expected revision and applying the update,
-        # so stale edits can be rejected before saving.
+        # Check the revision inside the scan lock so another edit cannot slip in before the save.
         with self._scan_lock(scan_id):
             current = self._load_scan(scan_id)
             if expected_revision is not None and current.revision != expected_revision:

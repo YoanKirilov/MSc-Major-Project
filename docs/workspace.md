@@ -1,76 +1,34 @@
 # Workspace and handoff guide
 
-Updated 29 October 2026. [Documentation index](README.md) and [architecture](architecture-current.md)
-describe the current project. Earlier cleanup records are preserved in
-[workspace history](archive/snapshots/workspace-20261029.md).
+Updated 29 October 2026. Documentation reorganised on 8 December 2026.
+
+[Repository map](repository-layout.md) · [Setup](getting-started.md) · [Testing](testing.md)
 
 ## Source and generated material
 
-- `app/`: application source, templates, static modules and bundled demo content.
-- `tests/`: synthetic regressions plus explicitly opt-in provider/lab/human checks.
-- `scripts/`: repeatable checks, packaging, security and evaluation preparation.
-- `docs/`: current guides/templates; `docs/archive/records/` contains dated records,
-  and `docs/archive/snapshots/` preserves superseded long-form guide versions.
-- `docs/evaluation/templates/`: the empty evaluation forms and example lab expectations.
-- Local `testing/`, `others/` and `GENERATED-CONTENT.html`: generated dissertation
-  material, excluded by the shared `.gitignore`; separate from runnable `tests/`.
-- `.venv`: normal runtime; `.venv-quality`: development/browser checks;
-  `.venv-quality-security`: isolated audit tools. Other existing environments may
-  be retained evidence; they are not automatically deleted.
-- `.test-artifacts/`: ignored private reports, generated materials, logs and backups.
-  The normal data folder is separate unless explicitly configured otherwise.
-
-Documentation organisation on 29 October moved 83 historical records into
-`archive/records/` and preserved 11 previous guide versions in `archive/snapshots/`.
-The local pre-change ZIP and relocation manifest are in ignored
-`.test-artifacts/docs-organisation-20261029/`. All 109 original documentation/README
-files were verified against that backup; no saved application results were moved.
+- `app/` contains the application. `tests/` and `scripts/` contain the checks and tools.
+- `docs/` contains current guides and [evaluation templates](evaluation/templates/README.md). The [archive](archive/README.md) keeps earlier records and guide versions.
+- `.venv` runs the app. Use `.venv-quality` for development and browser tests and `.venv-quality-security` for audits.
+- `testing/`, `others/` and `GENERATED-CONTENT.html` are local dissertation materials. Private results, logs and backups also live in `.test-artifacts/`. The report store is separate by default.
 
 ## Everyday desktop startup
 
-After initial setup, use **NetGuard AI** on the Windows desktop or **Start NetGuard.cmd**
-in the project root. Normal Windows startup runs in the background with no visible
-launcher window. Finish checks and choose **Close NetGuard** from its notification
-icon beside the clock before restarting after Python changes. Browser refresh alone does not restart the backend. See the
-[launcher instructions](getting-started.md#open-without-a-terminal).
+Double-click **NetGuard AI** or **Start NetGuard.cmd**. On Windows the browser opens and the backend runs in the background. Double-click again to reopen it.
 
-This is the normal daily route for home users. The VS Code task below remains an
-alternative for development; do not start both against the same store. A launcher
-finding a separately started backend preserves it and provides **Close launcher**.
+After a Python change, finish any active checks and choose **Close NetGuard** from the icon beside the clock. Reopen the app to load the change. Refreshing the browser alone will not restart Python.
 
 ## VS Code task
 
-On 29 October, Windows application control blocked an optional compiled zeroconf
-module in `.venv-quality`; the normal app environment loaded its pinned copy.
-The QA environment now uses the supported pure-Python build of the same
-zeroconf 0.151.3. Version locks and Windows security settings were not changed.
-If recreating QA on this machine reproduces that restriction, use upstream's
-`SKIP_CYTHON=1` source-build option for that pinned dependency in QA, rather than
-disabling Windows controls or skipping the mDNS regressions. See the
-[verification record](archive/records/cve-content-improvements-20261029.md).
+**NetGuard: Start backend** is the development alternative. Only one backend can use a report folder. If the task is already running, **Close launcher** leaves it running. Keep the private session link out of screenshots and logs.
 
-**NetGuard: Start backend** is the only configured project task. Pi-hole and offline
-tasks and their prompts were removed. Run checks from the development terminal.
-Live Server redirects to the Python app; it cannot execute scans itself.
+Live Server only redirects to the backend. Run tests from the development terminal. After agent-run checks, confirm the test process is idle and stop only the instance created for that run.
 
-After agent-run verification, stop only its own backend after confirming idle state
-and process identity. Do not leave a hidden process occupying port 8765 and then
-ask the user to start the VS Code task. Never stop another listener or active job.
-The task terminal contains the private session link; do not publish it.
+On 29 October 2026, Windows blocked the compiled zeroconf module in the test environment. The [verification record](archive/records/cve-content-improvements-20261029.md) describes the pure-Python build of the same pinned version. Windows security controls and the mDNS tests stayed enabled.
 
 ## Cleanup
 
-The [repository map](repository-layout.md) records the 8 December documentation
-organisation. Application, script and dependency entry points retain their existing
-locations. Generated evidence and environments are retained locally.
+Run `.\scripts\clean_workspace.ps1` for a preview. Check each path before using `-Apply`. Keep evidence, lock files and virtual environments outside routine cleanup.
 
-The existing helper provides a narrow preview:
+On 29 October 2026, 83 records and 11 earlier guides moved to the [archive](archive/README.md). The backup and move manifest are in `.test-artifacts/docs-organisation-20261029/`.
 
-```powershell
-.\scripts\clean_workspace.ps1
-```
-
-Inspect the exact resolved targets before using its separate `-Apply` option.
-Do not delete evidence, locks, virtual environments or generated study results
-merely because they are not imported by the app. Documentation organisation does
-not change the app store or remove historical results.
+The [repository map](repository-layout.md#path-changes-on-8-december-2026) lists the paths changed on 8 December 2026. See [workspace history](archive/snapshots/workspace-20261029.md) for earlier changes.
