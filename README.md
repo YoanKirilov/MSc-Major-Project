@@ -1,116 +1,47 @@
 # NetGuard AI
 
-**Local network checks, explained for home users.**
+[Application and architecture](app/README.md) · [Tests and evaluation](tests/README.md) · [Project scripts](scripts/README.md)
 
-NetGuard AI is an MSc research prototype that turns selected Nmap observations into
-device reports, review priorities and practical first actions. Python and FastAPI run
-the local application; Ollama can select reviewed explanation wording while the
-recorded evidence and assessment rules stay in control.
+## What it does
 
-[Get started](docs/getting-started.md) · [Documentation](docs/README.md) ·
-[How it works](docs/system-workflow.md) · [Tests](tests/README.md) ·
-[Repository map](docs/repository-layout.md)
+- **Light** checks discovered or selected devices using 12 TCP ports and three UDP ports. **Deep** checks one selected device using TCP ports 1–65,535 and 25 selected UDP ports.
+- Nmap supplies the observations. Fixed rules decide what needs review, set its priority and provide practical first steps. Local Ollama can select reviewed plain-English wording. If the model is unavailable or its output fails validation, the report uses fixed guidance.
+- Reports show coverage and unfinished checks. Users can revisit saved devices and reports, add labels or notes, and export a copy with identifiers and notes excluded by default.
+- Technical terms have inline help. The interface supports keyboard access, larger text and theme preferences. Optional CVE research is requested separately and uses selected software information.
 
-## What you can do
+Only assess networks and devices you own or have permission to check. NetGuard restricts scan targets to the configured private IPv4 scope and asks for confirmation before starting. An open service is an observation to review. A report covers only the checks recorded in it.
 
-| Feature | What it provides |
-| --- | --- |
-| Desktop launcher | One-click everyday Windows startup, browser access and controlled shutdown |
-| Light assessment | Selected or discovered authorised devices; 12 TCP and three UDP ports |
-| Deep assessment | One selected device; all 65,535 TCP ports and 25 selected UDP ports |
-| Evidence-based review items | Fixed rules, explicit priority, supporting observations and assessment limits |
-| Local AI wording | Reviewed alternatives, validation, saved provenance and fixed-guidance fallback |
-| Saved reports and My devices | Local history, address observation times, names and personal review tasks |
-| Report management | Search, private exports, recoverable deletion and backup tools |
-| Optional CVE research | User-requested software references, with uncertain matches kept separate |
+## Set up on Windows
 
-An open service is an observation to interpret. No findings, a checklist mark or an
-AI explanation establishes that a device is secure. Coverage and unfinished checks
-remain part of every assessment.
-
-## Open NetGuard
-
-After initial setup, double-click **Start NetGuard.cmd** or use the **NetGuard AI**
-desktop shortcut. On Windows, NetGuard starts in the background and opens the
-browser without a separate startup window. Double-click the shortcut again to
-return to the app. To finish, right-click its icon in the Windows notification
-area beside the clock and choose **Close NetGuard**; confirm to stop the owned backend.
-
-Closing the browser tab leaves NetGuard running. Starting the launcher opens the
-application; a scan still requires its usual target selection and permission confirmation.
-
-The [desktop launcher guide](docs/getting-started.md#open-without-a-terminal) covers
-first-time requirements, controls and startup problems. Initial installation is
-still required on each computer.
-
-## First-time Windows setup
-
-Install **Python 3.11+**, **Nmap** with the required platform permissions, and
-**Ollama**. Windows also needs the appropriate Npcap installation. From this folder:
+Install **Python 3.11+** with Tcl/Tk, **Nmap** and **Npcap**. For optional AI explanations, install **Ollama** and download the default model with `ollama pull llama3.2:3b`. Run these commands in PowerShell from the project folder:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock -e .
-ollama pull llama3.2:3b
 .\.venv\Scripts\python.exe -m app doctor
-.\scripts\create_desktop_shortcut.ps1
 ```
 
-Then double-click **NetGuard AI** on the desktop or **Start NetGuard.cmd** in this
-folder. The launcher opens the private browser session automatically. The app binds
-to loopback and keeps the normal report store in the OS user-data directory.
+Double-click **Start NetGuard.cmd** in the project folder. To add a desktop icon, run `.\scripts\create_desktop_shortcut.ps1`. NetGuard starts in the background and opens the browser. Double-click the shortcut again to reopen it. To stop the backend, use **Close NetGuard** from its notification icon beside the clock. Closing the browser alone leaves the backend running.
 
-The shortcut script is optional: the project-folder launcher works without it.
-See [installation, troubleshooting, Linux commands and configuration](docs/getting-started.md)
-for the complete setup and terminal alternative. In VS Code, **NetGuard: Start backend**
-remains the supplied task.
+For a visible diagnostic window, run `.\.venv\Scripts\python.exe -m app launch --window`. The shortcut is for everyday startup after setup.
 
-## Follow a result through the application
+## Run from a terminal on Linux
 
-1. **Choose an authorised scope.** Select Light or one device for Deep, then confirm permission.
-2. **Collect observations.** Nmap responses are parsed and saved with coverage information.
-3. **Apply fixed rules.** Supported observations receive a review priority and approved actions.
-4. **Prepare explanations.** Local AI can select reviewed wording; fixed guidance remains available.
-5. **Review or revisit.** Open the saved report, record personal checks or return through My devices.
+With Nmap and the required platform permissions in place, run:
 
-The [system workflow](docs/system-workflow.md) explains each stage. The
-[application guide](app/README.md) maps it to the source files.
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock -e .
+.venv/bin/python -m app doctor
+.venv/bin/python -m app serve --port 8765
+```
 
-## Find your way around
+On Windows, the same `app serve` command works with `.venv\Scripts\python.exe`. Use the private session link printed by the server. NetGuard binds to loopback and saves reports under the operating system's user-data directory by default. Configuration examples are in [.env.example](.env.example). Set variables in the launch environment.
 
-| Folder | Start here |
-| --- | --- |
-| [`app/`](app/README.md) | Backend, scanner, rules, local AI, storage and browser interface |
-| [`docs/`](docs/README.md) | Setup, architecture, reference guides and recorded project status |
-| [`tests/`](tests/README.md) | Python, JavaScript and browser regressions; explicit live-test opt-ins |
-| [`scripts/`](scripts/README.md) | Repeatable checks, packaging, benchmarks and evaluation preparation |
-| [`deployment/`](deployment/README.md) | Optional, deferred Pi-hole deployment material |
-| [`.github/`](.github/README.md) | GitHub Actions and contribution guidance |
+## What the evaluation found
 
-Evaluation templates live in [`docs/evaluation/templates/`](docs/evaluation/templates/README.md).
-Dated plans and earlier verification records live in the
-[documentation archive](docs/archive/README.md).
+The final report records that two readers reviewed the same saved report. Their feedback suggested that familiar device names and short guidance helped them follow selected findings. They also asked for clearer directions to device settings and a clearer distinction between findings and inconclusive checks.
 
-## Development and evidence
+The scanner comparison showed how NetGuard connects an HTTP observation to a next step. The three-model comparison showed differences in wording and response time. How much the AI wording improves understanding beyond fixed guidance remains unverified. See the [reported results and limits](tests/README.md#results-in-the-final-report).
 
-Run the [offline checks](docs/testing.md), [synthetic browser workflows](tests/README.md#browser-workflows)
-and [package/security checks](docs/release-checks.md) in their documented environments.
-The workflow badge links to GitHub's actual outcome; recorded local checks retain
-their own source version, environment and limitations.
-
-[Implementation notes](docs/implementation-status.md),
-[verification records](docs/verification-status.md) and the
-[evaluation guide](docs/evaluation.md) distinguish working features from completed
-verification and reader research. Broader reader benefit and AI's contribution need
-their own evaluation.
-
-Local dissertation bundles in `testing/` and `others/`, private reports, environments
-and generated artifacts are excluded from Git. They are separate from the runnable
-`tests/` suite. See the [repository map](docs/repository-layout.md) for the full layout.
-
-## Scope
-
-Scan only networks and devices you own or have permission to assess. The prototype
-restricts its configured private IPv4 scope, but cannot independently establish
-permission. Password attacks, automatic remediation, botnet monitoring and complete
-device-security certification are outside this product's scope.
+Project references: the final MSc report, submitted 14 December 2026 (Chapters 6–9 and Appendices E–F), and the *NetGuard AI* presentation (slides 2–5).
