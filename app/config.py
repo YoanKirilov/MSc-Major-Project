@@ -9,6 +9,8 @@ from typing import Any
 
 from platformdirs import user_data_dir
 
+from app.process_options import quiet_process_options
+
 
 def _integer_env(name: str, default: int, minimum: int, maximum: int) -> int:
     try:
@@ -159,7 +161,12 @@ def detect_private_network() -> str | None:
     try:
         if os.name == "nt":
             result = subprocess.run(
-                ["ipconfig"], capture_output=True, text=True, timeout=3, check=False
+                ["ipconfig"],
+                capture_output=True,
+                text=True,
+                timeout=3,
+                check=False,
+                **quiet_process_options(),
             )
         else:
             result = subprocess.run(
@@ -168,6 +175,7 @@ def detect_private_network() -> str | None:
                 text=True,
                 timeout=3,
                 check=False,
+                **quiet_process_options(),
             )
     except (OSError, subprocess.SubprocessError):
         return None
@@ -182,6 +190,7 @@ def detect_private_network() -> str | None:
                 text=True,
                 timeout=3,
                 check=False,
+                **quiet_process_options(),
             )
         except (OSError, subprocess.SubprocessError):
             return None
@@ -291,7 +300,12 @@ def nmap_preflight(config: AppConfig) -> tuple[bool, str | None]:
         return False, None
     try:
         result = subprocess.run(
-            [executable, "-V"], capture_output=True, text=True, timeout=3, check=False
+            [executable, "-V"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+            **quiet_process_options(),
         )
     except (OSError, subprocess.SubprocessError):
         return False, None
@@ -312,6 +326,7 @@ def nmap_interface_choices(config: AppConfig) -> list[str]:
             text=True,
             timeout=5,
             check=False,
+            **quiet_process_options(),
         )
     except (OSError, subprocess.SubprocessError):
         return []
@@ -337,7 +352,13 @@ def nmap_interface_diagnostic(config: AppConfig, scope: str, selected: str | Non
     if not isinstance(allowed, ipaddress.IPv4Network):
         return {"address": None, "reason": "invalid_scope"}
     try:
-        result = subprocess.run([executable, "--iflist"], capture_output=True, text=True, timeout=5)
+        result = subprocess.run(
+            [executable, "--iflist"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            **quiet_process_options(),
+        )
     except subprocess.TimeoutExpired:
         return {"address": None, "reason": "list_timeout"}
     except (OSError, subprocess.SubprocessError):

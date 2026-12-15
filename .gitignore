@@ -29,3 +29,9 @@ coverage.xml
 deployment/pihole/secrets/
 deployment/pihole/pihole_password.txt
 deployment/pihole/etc-pihole/
+
+# Local report stores and generated dissertation bundles are not public source.
+/data/
+/testing/
+/others/
+/GENERATED-CONTENT.html

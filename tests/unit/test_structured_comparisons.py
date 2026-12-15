@@ -68,3 +68,30 @@ def test_older_json_without_comparison_remains_readable():
     raw = doc.model_dump(mode="json")
     del raw["devices"][0]["comparison"]
     assert ScanDocument.model_validate(raw).devices[0].comparison is None
+
+
+def test_latest_incompatible_profile_does_not_hide_an_earlier_compatible_check():
+    previous, recent, current = report(12, [80]), report(13, [22]), report(14, [443])
+    recent.policy["profile_id"] = "deep-profile"
+    compare_history(current, [previous, recent])
+    value = current.devices[0].comparison
+    assert value.status == "available"
+    assert str(value.source_scan_id) == previous.scan_id
+    assert value.not_observed[0].port == 80
+
+
+def test_latest_unfinished_device_check_does_not_hide_an_earlier_completed_check():
+    previous, recent, current = report(12, [80]), report(13, [22]), report(14, [443])
+    recent.coverage.targets[0].service_status = "timed_out"
+    compare_history(current, [previous, recent])
+    value = current.devices[0].comparison
+    assert value.status == "available"
+    assert str(value.source_scan_id) == previous.scan_id
+    assert value.not_observed[0].port == 80
+
+
+def test_missing_identity_has_a_specific_structured_reason():
+    previous, current = report(13, [80]), report(14, [443])
+    current.devices[0].mac = None
+    compare_history(current, [previous])
+    assert "No usable network-adapter address" in current.devices[0].comparison.reason

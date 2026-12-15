@@ -1,119 +1,122 @@
-# NetGuard AI (Network Assessor)
+<p align="center">
+  <img src="docs/assets/netguard-banner.svg" alt="NetGuard AI: local network assessment with clear explanations and practical next steps" width="100%">
+</p>
 
-NetGuard is a local home-network assessment prototype for people without computing
-knowledge. It combines Nmap observations, selected assessment rules, qualified
-device information and reviewed plain-language explanations selected by local Ollama.
+# NetGuard AI
 
-**Documentation:** start with [the documentation guide](docs/README.md) and
-[the complete system workflow](docs/system-workflow.md).
-**Current delivery state:** [implementation status](docs/implementation-status.md).
-**What has actually passed:** [verification status](docs/verification-status.md).
-The 29 October changes are implemented in source but final verification is pending.
-Do not treat an older successful scan as validation of the current changes.
+**Local network checks, explained for home users.**
 
-## What the application does
+NetGuard AI is an MSc research prototype that turns selected Nmap observations into
+device reports, review priorities and practical first actions. Python and FastAPI run
+the local application; Ollama can select reviewed explanation wording while the
+recorded evidence and assessment rules stay in control.
 
-- Light scans an authorised local range or selected hosts using 12 TCP and three UDP
-  ports. Deep checks one explicitly selected device using all TCP ports and 25 UDP ports.
-- Nmap identifies responding services; deterministic rules interpret selected
-  observations, including insecure services and Deep SMB negotiation settings.
-- Device names and types are qualified clues with sources, not verified identities.
-- Factual results are saved before local Ollama prepares reviewed wording. Evidence,
-  priorities, limitations and fallback provenance remain available.
-- Up to five jobs can be admitted to one backend; host probes and model work have
-  separate bounded capacities. Refresh recovers an existing job without resubmission.
-- Saved reports, device inventory, nicknames, personal review checklists, comparisons,
-  private exports and recoverable deletion use local JSON and revision-safe updates.
-- Optional user-requested CVE research returns version references and related-product
-  leads. Neither confirms a vulnerability on the device.
+[![Offline and browser checks](https://github.com/YoanKirilov/MSc-Major-Project/actions/workflows/checks.yml/badge.svg)](https://github.com/YoanKirilov/MSc-Major-Project/actions/workflows/checks.yml)
 
-The project does not test passwords, detect botnet behaviour, inspect firmware fully,
-automatically isolate devices or establish Internet exposure. No complete security,
-accessibility-certification or reader-comprehension claim is made.
+[Get started](docs/getting-started.md) · [Documentation](docs/README.md) ·
+[How it works](docs/system-workflow.md) · [Tests](tests/README.md) ·
+[Repository map](docs/repository-layout.md)
 
-## Requirements and installation
+## What you can do
 
-Use Python 3.11 or later, Nmap with the required scan permissions (Npcap on Windows),
-and Ollama with the configured local model. Node.js and development dependencies
-are needed for the combined verification scripts, not ordinary application use.
+| Feature | What it provides |
+| --- | --- |
+| Desktop launcher | One-click everyday Windows startup, browser access and controlled shutdown |
+| Light assessment | Selected or discovered authorised devices; 12 TCP and three UDP ports |
+| Deep assessment | One selected device; all 65,535 TCP ports and 25 selected UDP ports |
+| Evidence-based review items | Fixed rules, explicit priority, supporting observations and assessment limits |
+| Local AI wording | Reviewed alternatives, validation, saved provenance and fixed-guidance fallback |
+| Saved reports and My devices | Local history, address observation times, names and personal review tasks |
+| Report management | Search, private exports, recoverable deletion and backup tools |
+| Optional CVE research | User-requested software references, with uncertain matches kept separate |
 
-From the project root on Windows:
+An open service is an observation to interpret. No findings, a checklist mark or an
+AI explanation establishes that a device is secure. Coverage and unfinished checks
+remain part of every assessment.
+
+## Open NetGuard
+
+After initial setup, double-click **Start NetGuard.cmd** or use the **NetGuard AI**
+desktop shortcut. On Windows, NetGuard starts in the background and opens the
+browser without a separate startup window. Double-click the shortcut again to
+return to the app. To finish, right-click its icon in the Windows notification
+area beside the clock and choose **Close NetGuard**; confirm to stop the owned backend.
+
+Closing the browser tab leaves NetGuard running. Starting the launcher opens the
+application; a scan still requires its usual target selection and permission confirmation.
+
+The [desktop launcher guide](docs/getting-started.md#open-without-a-terminal) covers
+first-time requirements, controls and startup problems. Initial installation is
+still required on each computer.
+
+## First-time Windows setup
+
+Install **Python 3.11+**, **Nmap** with the required platform permissions, and
+**Ollama**. Windows also needs the appropriate Npcap installation. From this folder:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock -e .
 ollama pull llama3.2:3b
 .\.venv\Scripts\python.exe -m app doctor
-.\.venv\Scripts\python.exe -m app serve --port 8765
+.\scripts\create_desktop_shortcut.ps1
 ```
 
-On Linux, use the environment's `bin/python` path. The server binds to loopback.
-Open the private session URL printed after startup; keep its token out of shared
-screenshots, commits and reports. Ollama is installed separately. The app can start
-an installed local server and warm the installed model; it does not download models.
+Then double-click **NetGuard AI** on the desktop or **Start NetGuard.cmd** in this
+folder. The launcher opens the private browser session automatically. The app binds
+to loopback and keeps the normal report store in the OS user-data directory.
 
-## VS Code and Live Server
+The shortcut script is optional: the project-folder launcher works without it.
+See [installation, troubleshooting, Linux commands and configuration](docs/getting-started.md)
+for the complete setup and terminal alternative. In VS Code, **NetGuard: Start backend**
+remains the supplied task.
 
-Choose **Terminal > Run Task > NetGuard: Start backend**. This is the only project
-task. It can also run when the folder opens if VS Code permits automatic tasks.
-The browser opens after the backend is ready. Stop the existing backend before
-starting another instance of the same data folder; do not delete its lock file.
+## Follow a result through the application
 
-Right-click `app/templates/dashboard.html` and choose **Open with Live Server**
-for the preview shortcut. It redirects to the backend on port 8765; the Python
-backend must already be running. Custom ports require their printed session URL.
-Restart the backend task after Python changes, then reload its browser session.
-No hidden verification backend should be left occupying the normal task's port.
+1. **Choose an authorised scope.** Select Light or one device for Deep, then confirm permission.
+2. **Collect observations.** Nmap responses are parsed and saved with coverage information.
+3. **Apply fixed rules.** Supported observations receive a review priority and approved actions.
+4. **Prepare explanations.** Local AI can select reviewed wording; fixed guidance remains available.
+5. **Review or revisit.** Open the saved report, record personal checks or return through My devices.
 
-## Using the application
+The [system workflow](docs/system-workflow.md) explains each stage. The
+[application guide](app/README.md) maps it to the source files.
 
-1. Review the detected connection and authorised scope. Scan only your own or
-   explicitly authorised network/devices; a familiar private range is not authority.
-2. Choose Light, or select one device for Deep, confirm permission and press Scan.
-3. Wait through collection, optional enrichment and report wording preparation.
-4. Read the coverage and unfinished checks before interpreting the review items.
-5. Use Saved reports or My devices to return to recorded observations. Run again
-   returns to setup; retry targets only eligible unfinished hosts in a new report.
+## Find your way around
 
-No findings does not prove safety. A failed check is not a passed check. User labels
-and checklist selections do not change scanner evidence or prove a repair.
-
-## Configuration and saved data
-
-The default data directory is the OS user-data directory for `network-assessor`.
-Settings stores network/interface, mDNS and raw-output preferences. The application
-does not automatically read `.env` files. Environment changes take effect at startup.
-
-| Variable | Purpose / default |
+| Folder | Start here |
 | --- | --- |
-| `APP_DATA_DIR` | Explicit local data directory; one backend owns it |
-| `APP_NMAP_PATH` | Nmap executable; otherwise detected |
-| `APP_ALLOWED_NETWORK` | Server scope override; otherwise bounded automatic detection |
-| `APP_MAX_CONCURRENT_SCANS` | Admission limit, default 5; separate probe limits remain |
-| `APP_AI_PROVIDER` | `ollama` |
-| `APP_AI_BASE_URL` | Loopback HTTP origin, default `http://127.0.0.1:11434` |
-| `APP_AI_MODEL` | Default `llama3.2:3b` |
-| `APP_AI_TIMEOUT_SECONDS` | Per-provider request timeout, default 60 seconds |
-| `APP_AI_AUTOSTART` | Maintain installed local Ollama, default enabled |
+| [`app/`](app/README.md) | Backend, scanner, rules, local AI, storage and browser interface |
+| [`docs/`](docs/README.md) | Setup, architecture, reference guides and recorded project status |
+| [`tests/`](tests/README.md) | Python, JavaScript and browser regressions; explicit live-test opt-ins |
+| [`scripts/`](scripts/README.md) | Repeatable checks, packaging, benchmarks and evaluation preparation |
+| [`deployment/`](deployment/README.md) | Optional, deferred Pi-hole deployment material |
+| [`.github/`](.github/README.md) | GitHub Actions and contribution guidance |
 
-See [architecture](docs/architecture-current.md), [storage lifecycle](docs/storage-lifecycle.md)
-and [backup/recovery](docs/storage-backups.md). The [API reference](docs/api-reference.md)
-describes authenticated endpoints. Reports do not expire automatically.
-Pi-hole remains [deferred future work](docs/pihole-setup.md); it has no task or current
-Settings control and is not needed to run NetGuard.
+Evaluation templates live in [`docs/evaluation/templates/`](docs/evaluation/templates/README.md).
+Dated plans and earlier verification records live in the
+[documentation archive](docs/archive/README.md).
 
-## Development, testing and evaluation
+## Development and evidence
 
-Use [testing instructions](docs/testing.md) for offline, browser and provider checks,
-and [release checks](docs/release-checks.md) for package/security gates. Development
-and security tools belong in separate environments from the normal running app.
-The WebKit navigation investigation remains deferred; the CI matrix is not disabled.
+Run the [offline checks](docs/testing.md), [synthetic browser workflows](tests/README.md#browser-workflows)
+and [package/security checks](docs/release-checks.md) in their documented environments.
+The workflow badge links to GitHub's actual outcome; recorded local checks retain
+their own source version, environment and limitations.
 
-[Controlled evaluation](docs/controlled-evaluation.md) prepares blinded synthetic
-reading views and checks saved lab observations against independent expectations.
-[Reader sessions](docs/evaluation-session.md) require real participants and consent.
-Generated materials and passing automation are not completed user research.
+[Implementation notes](docs/implementation-status.md),
+[verification records](docs/verification-status.md) and the
+[evaluation guide](docs/evaluation.md) distinguish working features from completed
+verification and reader research. Broader reader benefit and AI's contribution need
+their own evaluation.
 
-Historical development logs and earlier README versions are in the
-[documentation archive](docs/archive/README.md). Current guides take precedence
-over historical setup instructions, runtime statements and test totals.
+Local dissertation bundles in `testing/` and `others/`, private reports, environments
+and generated artifacts are excluded from Git. They are separate from the runnable
+`tests/` suite. See the [repository map](docs/repository-layout.md) for the full layout.
+
+## Scope
+
+Scan only networks and devices you own or have permission to assess. The prototype
+restricts its configured private IPv4 scope, but cannot independently establish
+permission. Password attacks, automatic remediation, botnet monitoring and complete
+device-security certification are outside this product's scope.

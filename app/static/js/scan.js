@@ -126,8 +126,7 @@ bindReportNavigation(document, window);
 if (window.history && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
 
 function rememberReading() {
-  // Save reading choices for a finished report, so returning to it restores the view without
-  // starting another scan.
+  // Restore the finished report's reading preferences without starting a scan.
   if (restoringReading || currentData?.phase !== 'finished') return;
   readingState.save({ version: 1, selected: selectedFinding,
     search: searchInput.value, devices: deviceSearchInput.value, filter: activeFilter,
@@ -522,8 +521,7 @@ function deviceCategory(device) {
 }
 
 function explanationFor(finding) {
-  // Start with reviewed guidance and overlay only usable accepted AI fields, so missing or
-  // rejected wording keeps its fallback.
+  // Keep the reviewed text wherever AI wording is missing or rejected.
   const record = (currentData?.explanations || []).find((item) => (
     item.finding_id === finding.finding_id
     && usableAiRecord(item, currentData)
@@ -1300,8 +1298,7 @@ function render(data) {
 }
 
 async function poll() {
-  // Read progress while work is active and then load the saved report and annotations, keeping
-  // browser refresh separate from scan creation.
+  // Refresh reads progress, then the saved report and notes. It never submits a scan.
   try {
     const progress = await request(`/api/live-scans/${scanId}/progress`);
     if (['queued', 'running'].includes(progress.state) || progress.phase === 'analysis') {

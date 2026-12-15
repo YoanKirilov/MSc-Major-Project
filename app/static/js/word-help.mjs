@@ -4,8 +4,7 @@ const skip = 'a,button,label,summary,input,select,textarea,code,pre,kbd,samp,scr
 const blockSelector = 'p,li,dt,dd,td,th,h1,h2,h3,h4,h5,h6';
 
 export function enhanceWordHelp(root, document = root.ownerDocument) {
-  // Enhance ordinary text nodes with native help buttons, preserving the displayed words and
-  // leaving existing controls, links and code untouched.
+  // Keep the original words and skip links, controls and code.
   if (!root || root.nodeType !== 1 || root.closest(skip)) return;
   const walker = document.createTreeWalker(root, 4);
   const nodes = [];
@@ -42,8 +41,7 @@ export function enhanceWordHelp(root, document = root.ownerDocument) {
 }
 
 export function installWordHelp(document, window) {
-  // Install the shared explanations once and connect them to the term buttons, so keyboard
-  // focus and pointer use reach the same help text.
+  // Share one set of definitions across keyboard, pointer and touch input.
   const main = document.querySelector('main');
   if (!main || main.dataset.wordHelpReady) return;
   main.dataset.wordHelpReady = 'true';

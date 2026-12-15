@@ -59,8 +59,7 @@ class ScanSupervisor:
         app_config=None,
         name_resolver=None,
     ):
-        # Separate job admission, scanner capacity and AI capacity, so five accepted jobs do not
-        # become five simultaneous Nmap processes.
+        # Admitted jobs share separate pools for scanning and AI work.
         self.store = store
         self.nmap_path = nmap_path
         self.process_runner = process_runner
@@ -193,8 +192,7 @@ class ScanSupervisor:
         return results
 
     async def start(self, scan_id: str) -> None:
-        # Serialise admission before creating the task, so concurrent requests cannot both take
-        # the same remaining capacity.
+        # Reserve capacity under the lock so two requests cannot claim the last slot.
         async with self._admission:
             if self.is_active(scan_id) or self.is_analysis_active(scan_id):
                 raise RuntimeError("SCAN_BUSY")
@@ -283,8 +281,7 @@ class ScanSupervisor:
 
     async def reconcile_incomplete(self) -> None:
         """Close persisted jobs that cannot survive a process restart."""
-        # Close unfinished saved jobs on restart because their JSON records cannot restore
-        # scanner processes that have already stopped.
+        # A saved job cannot restart a stopped scanner process. Mark unfinished work on startup.
         for scan_id in await self.store.list_incomplete_scan_ids():
             try:
                 await self.store.finish_scan(
@@ -298,8 +295,7 @@ class ScanSupervisor:
         await self.store.update_scan(scan_id, mutate)
 
     async def _record_host_attempt(self, scan_id, ip, record):
-        # Finish saving the attempt record before propagating cancellation, so final coverage
-        # can explain what happened to that probe.
+        # Save the attempt before cancellation so the report can explain any gap in coverage.
         def append(current):
             coverage = current.coverage.model_copy(deep=True)
             for target in coverage.targets:
@@ -442,8 +438,7 @@ class ScanSupervisor:
     _interrupted_document = staticmethod(interrupted_document)
 
     async def _run(self, scan_id: str, cancel_event: asyncio.Event) -> None:
-        # Checkpoint each stage and monitor the authorised connection throughout the job, so
-        # refresh recovery and interruption status use saved facts.
+        # Save each stage for refresh recovery and stop if the authorised connection changes.
         network_monitor = None
         guard = None
         try:

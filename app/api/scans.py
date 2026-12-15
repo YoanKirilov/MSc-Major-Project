@@ -36,6 +36,7 @@ from app.scanner.mdns import mdns_available
 from app.schemas.api import RefreshGuidanceRequest, ScanCreateRequest
 from app.schemas.scan import ScanDocument
 from app.security.scope import validate_target
+from app.storage.comparisons import saved_comparison_view
 from app.storage.nicknames import NicknameStore, NicknameUpdate
 
 router = APIRouter(prefix="/api")
@@ -43,8 +44,7 @@ router = APIRouter(prefix="/api")
 
 async def _read_saved_result(load, scan_id):
     """Only storage reads become retryable; preserve specific error boundaries."""
-    # Keep temporary storage failures separate from a missing report, so the browser can retry a
-    # read without submitting another scan.
+    # A temporary read error can be retried. A missing report needs a different response.
     try:
         return await load(scan_id)
     except (FileNotFoundError, PermissionError, TimeoutError):
@@ -147,8 +147,7 @@ async def _create_validated_live_scan(
     body: ScanCreateRequest,
     retry_of: str | None = None,
 ):
-    # Route recoverable starts through their operation receipt, so a repeated request can
-    # reconnect to the original work.
+    # Use the receipt to reconnect a repeated request to its original scan.
     if not body.authorised:
         raise HTTPException(422, "Authorisation is required")
     if body.operation_id is None:
@@ -197,8 +196,7 @@ async def scan_start_status(request: Request, operation_id: UUID):
 async def _perform_validated_live_scan(
     request, body, retry_of=None, reserved_id=None, start_operation=None
 ):
-    # Check permission, scanner readiness and the current network before building a job, rather
-    # than relying on the scope last shown in the browser.
+    # Recheck permission, scanner readiness and the network. The browser view may be stale.
     if not body.authorised:
         raise HTTPException(status_code=422, detail="Authorisation is required")
     if not await asyncio.to_thread(request.app.state.store.storage_writable):
@@ -363,6 +361,10 @@ async def get_live_scan(request: Request, scan_id: str):
     if document.source != "live":
         raise HTTPException(status_code=404, detail="Live scan result not found")
     payload = document.model_dump(mode="json")
+    comparisons = await saved_comparison_view(request.app.state.store, document)
+    for device in payload["devices"]:
+        if device["device_id"] in comparisons:
+            device["comparison"] = comparisons[device["device_id"]].model_dump(mode="json")
     payload["retryable_hosts"] = document.retryable_hosts
     # Presentation is editorial and never saved over scan facts.
     for service, presented in zip(document.services, payload["services"], strict=True):

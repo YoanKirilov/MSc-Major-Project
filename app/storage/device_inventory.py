@@ -230,8 +230,7 @@ class DeviceInventory:
             return {}
 
     def _facts(self):
-        # Combine retained observations conservatively and keep the last address tied to its own
-        # observation time, so inventory dates do not imply a complete device history.
+        # Use the time the address was observed, even if a newer report exists.
         warnings = set()
         nicknames = self._nicknames(warnings)
         groups = {}

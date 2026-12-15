@@ -106,6 +106,9 @@ def test_shipped_templates_and_assets_are_reachable_from_pages():
         assert path.is_relative_to(app), f"Page dependency escaped app directory: {path}"
         assert path.is_file(), f"Missing page dependency: {path}"
         visited.add(path)
+        # Check binary assets exist without trying to parse them as source text.
+        if path.suffix not in {".html", ".js", ".mjs", ".css"}:
+            continue
         content = path.read_text(encoding="utf-8")
         if path.suffix == ".html":
             pending.extend(
